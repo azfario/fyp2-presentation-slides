@@ -1,0 +1,36 @@
+.scene-11 .screen {
+  background: #030913 url('./model-lab.svg') center / cover;
+}
+.scene-11 .shade { background: linear-gradient(transparent 81%, #020815de); }
+.scene-11[data-phase="comparison"] .shade {
+  background:linear-gradient(transparent 54%,#030b18e6 65%,#030b18b0 85%,#020715df);
+}
+.models-copy, .model-solo, .network-labels { position:absolute; inset:0; text-align:center; pointer-events:none }
+.models-copy h1 { color:#f6fbff; font-size:3.75cqw; font-weight:650; line-height:1.12; letter-spacing:-.048em }
+.models-heading {
+  display:flex;align-items:center;justify-content:center;gap:1.1cqw;
+  margin:3.2cqw auto .9cqw; font-size:1.27cqw; color:#c1d6e6; font-weight:540;
+}
+.models-heading b {letter-spacing:.075em;color:var(--accent); padding-right:1.1cqw; border-right:1px solid #89b9ca66}
+.network-labels span {
+  position:absolute; translate:-50% -50%; white-space:nowrap;
+  font-size:1.27cqw; font-weight:550; color:#e4f3ff; letter-spacing:-.015em;
+  text-shadow:0 1px 6px #000,0 0 14px #020618;
+}
+.model-highlight {
+  position:absolute; top:82%; width:100%; font-size:1.94cqw; font-weight:550; letter-spacing:-.025em;
+  color:var(--accent);
+}
+.models-copy .comparison-heading {margin-top:5.65cqw; font-size:3.3cqw}
+.model-row {position:absolute;inset:62.5% 1% auto; display:grid; grid-template-columns:repeat(4,1fr)}
+.model-row b {display:flex; align-items:center; justify-content:center; gap:.68cqw; color:var(--accent);font-size:1.2cqw;letter-spacing:.07em}
+.model-row b::before,.model-row b::after {content:"";width:2.1cqw;height:1px;background:currentColor;opacity:.55}
+.model-row h2 {margin:.84cqw 0 .93cqw; font-size:1.71cqw; letter-spacing:-.044em; line-height:1.16; font-weight:670; color:var(--accent)}
+.model-row p {font-size:1.49cqw; line-height:1.37; font-weight:460; letter-spacing:-.018em; margin:auto; width:88%;text-wrap:balance; color:#e0effa}
+
+.model-entry {display:none}
+.model-entry .dataset-overview,.model-entry .event-key {display:none}
+.model-entry .lens {
+  position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at center,#cefff9,#54d2da 25%,#145973 56%,#07172a 90%);
+}

@@ -1,0 +1,34 @@
+.scene-16 .visual,.latency-origin .previous-axis {display:none}
+.qualitative,.latency-origin,.q-caption,.q-image,.q-frame svg {
+  position:absolute;inset:0;pointer-events:none;
+}
+.q-filter {position:absolute;width:0;height:0}
+.q-board {background:linear-gradient(180deg,#03152655,#031324b0 24%,#031222bc 73%,transparent)}
+.q-board h1 {font-size:3.48cqw;top:5.2%}
+.q-caption h2,.q-label,.q-legend,.q-key,.q-subline,.q-observation,.row-title {position:absolute}
+.q-caption h2 {font-size:1.8cqw;line-height:1.2;font-weight:590;letter-spacing:-.026em}
+.q-caption h2 span {color:var(--sky);font-size:1.44cqw;letter-spacing:-.008em;font-weight:500}
+.q-label {font-size:1.33cqw;letter-spacing:-.027em;font-weight:600;white-space:nowrap}
+.q-feature {top:9.65cqw;width:100%;color:var(--ice)}
+.q-frame {
+  position:absolute;aspect-ratio:1;overflow:hidden;background:#000;
+  box-shadow:0 0 0 1px #8bb8d27d,0 .42cqw 1.35cqw #00102170;
+}
+.q-image {transform-origin:0 0}
+.q-image canvas,.q-frame svg {display:block;width:100%;height:100%}
+.q-image .brightened {filter:url(#bolivia-dark-rgb)}
+.q-image .binary,.q-image svg {image-rendering:pixelated}
+.q-region {position:absolute;aspect-ratio:1;border:.15cqw solid #67f5ec;box-shadow:0 0 0 30cqw #020e23a8,0 0 .55cqw #01060e}
+.q-subline {top:45.4cqw;left:0;width:100%;font-size:1.5cqw;color:#d4ecf8}
+.row-title {left:1%;width:9%;translate:0 -50%;font-weight:605;font-size:1.28cqw;line-height:1.4;letter-spacing:-.02em}
+.row-title span {display:block;font-size:1.07cqw;font-weight:490;letter-spacing:.035em;color:var(--sky)}
+.q-key,.q-legend {width:100%;display:flex;justify-content:center;gap:2.5cqw;align-items:center;font-size:1.29cqw;font-weight:525;color:#e9f6ff}
+.q-key {top:45.1cqw}
+[data-phase="bolivia-truth"] .current-caption .q-key,[data-phase="bolivia-models"] .old-caption .q-key {top:41.4cqw}
+.q-key span,.q-legend span {display:flex;gap:.62cqw;align-items:center}
+.q-key span::before {content:'';width:1cqw;height:1cqw;background:white;border:1px solid #94adc2}
+.q-key span:nth-child(2)::before {background:black}
+.q-key span:nth-child(3)::before {background:#818a98}
+.q-legend {top:35.2cqw}
+.q-legend i {width:1.65cqw;height:1.1cqw;border:.16cqw solid;border-radius:.2cqw}
+.q-observation {top:40.25cqw;left:4%;width:92%;font-weight:540;font-size:1.59cqw;line-height:1.42;letter-spacing:-.024em;text-wrap:balance}

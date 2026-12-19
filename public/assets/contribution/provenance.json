@@ -1,0 +1,27 @@
+{
+  "sample": "India_900498",
+  "inputs": {
+    "India_900498_S1Hand.tif": "83bc6bca280cb51264028515c944928ea2201386bee411d8bb5cabbcb51cc4a6",
+    "India_900498_S2Hand.tif": "ee898621b387a731503a01960397599f209b45c268d4e088689928c704dbe968",
+    "India_900498_LabelHand.tif": "b39f6854a1fd5ef262de184064b2fafd59da2314131e7b25ab792a76b27559c1"
+  },
+  "seed": 42,
+  "threshold": "sigmoid > 0.50",
+  "protocol": "Full hand test tile, four non-overlapping 256 x 256 patches, CPU float32. Ignore unlabelled pixels. Qualitative example only.",
+  "P1": {
+    "parameters": 1384433,
+    "checkpoint": "P1/checkpoints/fastscnn/seed_42/best_finetuned.pth",
+    "sha256": "4bcda7251c91a5da43fb128c0a65d1db7531dbcff0482d9448844dfe737915b0",
+    "intersection": 116280,
+    "union": 134903,
+    "water_iou": 0.8619526622832702
+  },
+  "P2": {
+    "parameters": 1401250,
+    "checkpoint": "P2/checkpoints/fastscnn/seed_42/best_finetuned.pth",
+    "sha256": "5b3d601d78a345701cc6f8e25823aa82c1a5b55b8d9beab358ad4474d9747c8b",
+    "intersection": 117729,
+    "union": 129601,
+    "water_iou": 0.9083957685511685
+  }
+}

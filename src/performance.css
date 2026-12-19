@@ -1,0 +1,56 @@
+.scene-13 .visual {visibility:hidden}
+.performance, .gauge-origin, .score-board {
+  position:absolute;inset:0;pointer-events:none;color:#eff8ff;text-align:center;
+  --ice:#67f5ec;--sky:#a9cce4;font-variant-numeric:tabular-nums;
+}
+.gauge-origin .orbit-stroke {transform:rotate(-32deg);transform-origin:50% 50%}
+.score-board {background:linear-gradient(180deg,#05152525,#031325b8 38%,#04122592 85%,transparent)}
+.score-board h1 {
+  position:absolute;top:5.7%;width:100%;font-size:3.64cqw;line-height:1.1;letter-spacing:-.049em;font-weight:640;
+}
+.score-board header {
+  position:absolute;top:18%;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;
+}
+.score-board header h2 {font-weight:580;font-size:1.65cqw;letter-spacing:-.028em}
+.score-board header h2 span {color:var(--sky);font-weight:490}
+.score-guide {width:38.5%;display:flex;align-items:center;justify-content:space-between;color:var(--sky);font-size:1.18cqw}
+.score-key {font-size:1.18cqw;color:var(--ice);display:flex;align-items:center;gap:.65cqw;font-weight:570}
+.score-key::before,.best-bar::after {content:'';display:block;width:.62cqw;height:.62cqw;background:var(--ice);transform:rotate(45deg)}
+.score-comparison {position:absolute;inset:24.6% 6% 37%;display:grid;grid-template-columns:56.5% 38.5%;justify-content:space-between}
+.score-board table {table-layout:fixed;width:100%;height:100%;border-collapse:collapse}
+.score-board tr {border-bottom:1px solid #92c7f238;height:20%}
+.score-board thead {height:18%;border-block:1px solid #92c7f263;background:#47729f33;color:#cde8fa}
+.score-board th {font-size:1.26cqw;letter-spacing:-.018em;font-weight:570}
+.score-board th:first-child {text-align:left;width:39%;padding-left:.85cqw}
+.score-board tbody th {font-size:1.36cqw;font-weight:540}
+.score-board tbody i {display:inline-block;width:.77cqw;height:.77cqw;border-radius:.1cqw;margin-right:.75cqw}
+.score-board td {font-size:1.68cqw;letter-spacing:-.032em;font-weight:510}
+.score-board td > span {display:inline-block;min-width:7.1cqw;padding:.29cqw .5cqw;line-height:1.36;border-radius:.34cqw}
+.score-board .leader {font-weight:720;color:var(--ice);background:rgba(35,228,209,.14)}
+.score-board .pending {color:#7893ac}
+.score-chart {position:relative;margin:1.1cqw 0 2.58cqw;display:flex}
+.score-tick {position:absolute;width:100%;border-top:1px solid #88b5d63d}
+.score-tick:first-child {border-color:#89b8daac}
+.score-tick span {position:absolute;right:102%;translate:0 -50%;font-size:1.04cqw;color:var(--sky)}
+.score-group {flex:1;position:relative;display:flex;align-items:end;justify-content:center;gap:.36cqw}
+.score-group > span {position:absolute;top:calc(100% + .74cqw);font-size:1.22cqw;letter-spacing:-.02em;font-weight:560}
+.score-bar {
+  width:1.85cqw;position:relative;transform-origin:bottom;
+  border-radius:.14cqw .14cqw 0 0;background:linear-gradient(currentColor,color-mix(in srgb,currentColor 52%,#0d2945));
+}
+.best-bar {position:absolute;bottom:calc(100% + .53cqw);left:50%;translate:-50% 0;color:var(--ice);font-size:1.28cqw;letter-spacing:-.03em;line-height:1.2}
+.best-bar::after {margin:.31cqw auto 0;width:.5cqw;height:.5cqw}
+.split-finding,.gain-summary {position:absolute;left:6%;right:6%}
+.split-finding {top:71%;font-size:1.72cqw;letter-spacing:-.028em;font-weight:490;text-wrap:balance}
+.split-finding b {color:var(--ice);font-weight:640}
+.gain-summary {top:66.1%}
+.gain-summary h2 {font-size:1.39cqw;letter-spacing:-.013em;font-weight:550}
+.gain-summary > div {display:grid;grid-template-columns:repeat(3,1fr);gap:1.14cqw;margin-top:.87cqw}
+.gain-summary article {
+  background:linear-gradient(115deg,#103b50f2,#092037fa);border:1px solid #48eddf65;
+  border-radius:.53cqw;box-shadow:0 .4cqw 1.6cqw #02091550,inset 0 .08cqw 0 #8efff32b;padding:.88cqw 0 1cqw;
+}
+.gain-summary h3 {font-size:1.3cqw;letter-spacing:-.015em;font-weight:520}
+.gain-summary article p {font-size:1.24cqw;line-height:1.08;letter-spacing:-.015em;color:#c7e1f2}
+.gain-summary strong {font-size:2.85cqw;color:var(--ice);letter-spacing:-.045em;font-weight:650;margin-right:.32cqw}
+.result-source {position:absolute;top:87.3%;width:100%;font-size:1.04cqw;color:var(--sky);letter-spacing:.012em}

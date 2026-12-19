@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.log
+review/captures/
+review/**/*.png
+review/**/*.jpg
+review/**/*.jpeg
+review/**/*.webp
+review/**/*.mp4

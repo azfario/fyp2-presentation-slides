@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900">
+  <defs>
+    <radialGradient id="ambient" cy=".52" r=".7">
+      <stop stop-color="#143754"/><stop offset=".58" stop-color="#081b30"/><stop offset="1" stop-color="#010612"/>
+    </radialGradient>
+    <linearGradient id="metal">
+      <stop stop-color="#020712"/><stop offset=".52" stop-color="#0c2136"/><stop offset=".56" stop-color="#214260"/><stop offset=".62" stop-color="#081220"/><stop offset="1" stop-color="#020811"/>
+    </linearGradient>
+    <linearGradient id="floor" x2="0" y2="1">
+      <stop stop-color="#0c2338"/><stop offset=".22" stop-color="#071629"/><stop offset="1" stop-color="#030913"/>
+    </linearGradient>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#62bcff" stop-opacity="0"/><stop offset=".52" stop-color="#62bcff" stop-opacity=".07"/><stop offset="1" stop-color="#62bcff" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur" x="-150%" y="-100%" width="400%" height="300%"><feGaussianBlur stdDeviation="10"/></filter>
+    <pattern id="dots" width="25" height="25" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".92" fill="#84cef8" opacity=".16"/></pattern>
+    <g id="lights" fill="none" stroke="#78ceff" stroke-width="3">
+      <path d="M0 92L164 166 208 241V366 M0 45L205 132 232 182 M71 283V474 M117 340V448 M182 596H308"/>
+    </g>
+    <g id="left">
+      <path fill="url(#metal)" d="M0 10L210 112 277 218V599L157 695H0Z"/>
+      <path fill="#041120" stroke="#224265" d="M0 159L122 213 161 287V574L0 648Z"/>
+      <path fill="url(#metal)" d="M14 181L92 218V570L14 610Z"/>
+      <path fill="url(#glass)" d="M268 165L390 198V621L268 641Z"/>
+      <path stroke="#67beff" opacity=".15" fill="none" d="M276 194V624 M390 221V624 M522 222V624 M0 0L307 107 358 165H800 M0 37L268 147 317 208H800 M0 661L314 578H800"/>
+      <use href="#lights" filter="url(#blur)" stroke-width="10"/>
+      <use href="#lights" opacity=".39"/>
+      <path d="M0 603H800V900H0Z" fill="url(#floor)"/>
+      <path fill="none" stroke="#497fa8" opacity=".21" d="M-10 631H800M0 673H800M0 736H800M0 834H800 M20 603L-240 700M210 603L-60 752M371 603L-40 899M539 603L228 900M678 603L568 900M800 603V900"/>
+      <path d="M0 606H334M0 613H252" stroke="#397ea7" opacity=".48"/>
+    </g>
+  </defs>
+  <rect width="1600" height="900" fill="url(#ambient)"/>
+  <rect x="205" y="207" width="1190" height="409" fill="url(#dots)"/>
+  <use href="#left"/><use href="#left" transform="translate(1600) scale(-1 1)"/>
+</svg>
