@@ -2,7 +2,7 @@ import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 
 const base = process.env.PREVIEW_URL ?? 'http://127.0.0.1:4386'
-const gauge = base+'/?slide=3&build=5&view=parameters'
+const gauge = base+'/?slide=3&build=6&view=parameters'
 const phases = ['validation','hand-test','bolivia-test','improvements']
 // FYP2 Table 4.1 in chart order.
 const means = [[76.83,75.61,76.32,80.79],[72.63,71.23,73.21,77.29],[73.01,76.66,77.08,76.85]]
@@ -23,7 +23,7 @@ for (const mode of ['3d','reduced','static']) {
     }
     const state = async (phase,busy=false) => {
       assert.deepEqual(await main.evaluate(el=>[el.dataset.slide,el.dataset.build,el.dataset.phase,el.dataset.busy]),
-        [...(phase==='parameters'?['3','5']:['4','1']),phase,String(busy)])
+        [...(phase==='parameters'?['3','6']:['4','1']),phase,String(busy)])
       if(phase==='parameters')assert.equal(await page.locator('.cost-gauge strong').textContent(),'1.21%')
     }
     const check = async step => {

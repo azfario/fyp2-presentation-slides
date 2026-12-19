@@ -1,7 +1,7 @@
 import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 
-const url=(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4386')+'/?slide=3&build=5'
+const url=(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4386')+'/?slide=3&build=6'
 for(const mode of ['3d','reduced','static']){
   const live=mode==='3d'
   const browser=await chromium.launch({channel:'chrome',args:mode==='static'?['--disable-webgl']:['--enable-webgl','--enable-gpu','--use-angle=d3d11']})
@@ -17,7 +17,7 @@ for(const mode of ['3d','reduced','static']){
     const stop=async phase=>{
       await page.locator('main[data-phase="'+phase+'"][data-busy="false"]').waitFor({timeout:15000})
       assert.equal(await main.getAttribute('data-slide'),'3')
-      assert.equal(await main.getAttribute('data-build'),phase==='model-4'?'4':'5')
+      assert.equal(await main.getAttribute('data-build'),phase==='model-4'?'5':'6')
     }
     await page.goto(url)
     await page.locator('.contribution').waitFor()

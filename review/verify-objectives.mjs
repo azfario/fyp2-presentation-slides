@@ -81,7 +81,7 @@ try {
   await key('ArrowRight')
   await tick(4)
   if(await main.getAttribute('data-busy')==='true')await key('ArrowRight')
-  await phase('dataset')
+  await phase('methodology')
   await key('ArrowLeft')
   await tick(7)
   await phase('objectives')

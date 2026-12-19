@@ -40,10 +40,10 @@ function EventMarker({name,lon,lat,label,motion}:{
     const parent=marker.current.parent!
     parent.worldToLocal(view.copy(camera.position))
     const horizon=smooth(view.dot(point)/point.lengthSq(),1.01,1.34)
-    const limit=horizon*(selected?1:1-smooth(t,.2,1.32))
+    const limit=smooth(motion.datasetZoom,.65,.95)*horizon*(selected?1:1-smooth(t,.2,1.32))
     const node=label.current
     if(node){
-      const opacity=horizon*(1-smooth(t,0,.28))
+      const opacity=smooth(motion.datasetZoom,.78,1)*horizon*(1-smooth(t,0,.28))
       node.style.opacity=String(opacity)
       node.style.visibility=opacity>0?'visible':'hidden'
       if(opacity>0){
@@ -164,8 +164,10 @@ export function Dataset({motion,paused}:{motion:RescueMotion;paused:boolean}){
     const yaw=-Math.PI/2-rad(lon)-Math.atan2(Math.sin(angle),Math.cos(angle))*turn
     globe.current.rotation.set(rad(mix(13,indiaLat,turn)),yaw,0,'XYZ')
     const out=smooth(t,4.25,5.62)
-    globe.current.scale.setScalar(mix(1.185,1,turn)*(1-.999*out))
-    globe.current.position.set(mix(3.44,0,turn),.14*(1-turn),0)
+    // The 16 × 9 world plane matches the panel centres in Methodology.
+    const z=motion.datasetZoom
+    globe.current.scale.setScalar(mix(.267,mix(1.185,1,turn),z)*(1-.999*out))
+    globe.current.position.set(mix(-5.92,mix(3.44,0,turn),z),mix(.54,.14*(1-turn),z)+.48*Math.sin(z*Math.PI),0)
     orbit.current.visible=t<5.62
   },-.5)
   return <>

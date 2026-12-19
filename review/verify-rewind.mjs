@@ -2,7 +2,7 @@ import {chromium} from 'playwright-core'
 import assert from 'node:assert/strict'
 
 const base=(process.env.PREVIEW_URL ?? 'http://127.0.0.1:4386')+'/?slide=3&build='
-const preview=base+'4&view=improved'
+const preview=base+'5&view=improved'
 const staticMode=Boolean(process.env.CHECK_STATIC)
 const browser=await chromium.launch({channel:'chrome',args:staticMode?['--disable-webgl']:['--enable-webgl','--use-angle=d3d11','--enable-gpu']})
 try {
@@ -17,7 +17,7 @@ try {
   const back=()=>key('ArrowLeft')
   const state=async(phase,busy=false)=>{
     const actual=await main.evaluate(m=>[m.dataset.phase,m.dataset.busy,m.dataset.build])
-    assert.deepEqual(actual,[phase,String(busy),phase==='savings'?'2':['improvements','improved-architecture'].includes(phase)?'1':phase==='iou-latency'?'3':['shoreline','model-4'].includes(phase)?'4':'5'])
+    assert.deepEqual(actual,[phase,String(busy),phase==='savings'?'2':['improvements','improved-architecture'].includes(phase)?'1':phase==='iou-latency'?'3':phase==='shoreline'?'4':phase==='model-4'?'5':'6'])
   }
   const tick=async ms=>{
     while(ms>0){
@@ -105,7 +105,7 @@ try {
   await state('model-4')
   await page.clock.resume()
   await page.emulateMedia({reducedMotion:'no-preference'})
-  await page.goto(base+'5')
+  await page.goto(base+'6')
   await page.locator('main[data-phase="downsampling"]').waitFor()
   assert.equal(await page.locator('.return-copy').count(),0)
   await click('Previous build')

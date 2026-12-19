@@ -1,0 +1,43 @@
+.stage-label {
+  position:absolute;left:3.4%;top:1.65%;display:flex;align-items:center;gap:.68cqw;z-index:6;
+  font-size:1.04cqw;line-height:1.28;font-weight:580;letter-spacing:.055em;text-transform:uppercase;
+  color:#f3faff;text-shadow:0 1px .5cqw #011021;pointer-events:none
+}
+.stage-label b {color:#62f7eb;border-right:1px solid #74d7ee8c;padding-right:.68cqw;font-weight:700}
+.scene-9 .screen {background:radial-gradient(ellipse at 64% 42%,#10283e 0%,#061321 50%,#030912 95%)}
+.scene-9 .shade {background:linear-gradient(0deg,#020813db,transparent 15%)}
+.method-map {position:absolute;inset:0;pointer-events:none;text-align:center;color:#f1faff;
+  background:radial-gradient(ellipse at 13% 44%,transparent 7%,#04132336 52%,#02102166)}
+.screen .method-map h1 {position:absolute;top:9.4%;width:100%;font-weight:630;letter-spacing:-.054em;font-size:4.12cqw;line-height:1.15}
+.method-map ol {position:absolute;inset:26% 4.9% 17%;display:grid;grid-template-columns:repeat(5,16.2cqw);justify-content:space-between}
+.method-map li {position:relative;border:1px solid #6bafd955;border-radius:.95cqw;background:linear-gradient(155deg,#143755bc,#07192eeb 80%);
+ box-shadow:inset 0 1px 0 #7fc6ff22,0 1cqw 2cqw #01081247}
+.method-map li:first-child {border-color:#65eee6;background:linear-gradient(0deg,#0a384ce6,transparent 52%,transparent 80%,#12ced121);
+ box-shadow:0 0 1.78cqw #1cdce234,inset 0 0 1.4cqw #1cdce21c;color:#6af9ee}
+.method-number {position:absolute;top:5%;left:9%;font-size:1.23cqw;font-weight:620;letter-spacing:.06em;color:#92bcd6}
+.method-map li:first-child .method-number {color:inherit}
+.method-art {position:absolute;top:31.58%;left:50%;translate:-50% -50%;width:11.5cqw;height:10.2cqw;display:grid;place-items:center}
+.method-map h2 {position:absolute;top:54%;width:100%;font-size:1.83cqw;line-height:1.14;font-weight:630;letter-spacing:-.042em}
+.method-map p {position:absolute;top:74%;width:100%;font-size:1.16cqw;line-height:1.55;letter-spacing:-.018em;color:#b8d5e9}
+.method-arrow {position:absolute;top:49%;left:100%;width:2.35cqw;fill:none;stroke:#66e6ec;stroke-width:2}
+.method-orbit {width:10.25cqw;aspect-ratio:1;border-radius:50%;border:1px solid #68eef077;box-shadow:0 0 1.18cqw #43e9fd30,inset 0 0 .8cqw #37bcd22b;animation:methodSpin 10s linear infinite}
+.method-orbit i {position:absolute;left:48%;top:-.22cqw;width:.44cqw;height:.44cqw;background:#78fff4;border-radius:50%;box-shadow:0 0 .6cqw #76fff5}
+[data-mode="static"] .method-orbit {background:center/180% 100% url('../public/assets/earth-blue-marble.webp');animation:none;box-shadow:inset -1cqw -.6cqw 2cqw #010817}
+.method-stack {width:7.6cqw;height:7.6cqw;transform:rotateX(55deg) rotateZ(-40deg);transform-style:preserve-3d}
+.method-stack img {position:absolute;inset:0;border:2px solid #7ae5f9;box-shadow:0 0 .55cqw #143a5d}
+.method-stack img:first-child {transform:translateZ(-2.2cqw)}
+.method-stack img:last-child {transform:translateZ(2.2cqw);animation:methodLift 3s ease-in-out infinite alternate}
+.method-net line {stroke:#60c9ff;opacity:.52;stroke-width:1.3}
+.method-net circle {fill:#77e8fa;stroke:#b9f5ff;animation:methodPulse 2.6s infinite}
+.method-mask {width:8.5cqw;height:8.5cqw;position:relative}
+.method-mask img {position:absolute;inset:0;border:1px solid #80daf8}
+.method-mask img+img {clip-path:inset(0 38% 0 0);animation:methodScan 3.4s ease-in-out infinite alternate}
+.method-map[aria-hidden=true] .method-bars rect {animation:none}
+.method-bars rect {transform-origin:50% 100px;animation:methodGrow .55s ease-out backwards}
+@keyframes methodGrow {from {transform:scaleY(0)}}
+@keyframes methodLift {to {transform:translateZ(3.2cqw)}}
+@keyframes methodScan {from{clip-path:inset(0 77% 0 0)}to{clip-path:inset(0 5% 0 0)}}
+@keyframes methodSpin {to{transform:rotate(360deg)}}
+@keyframes methodPulse {0%,50%,100%{fill:#38a5c8}22%{fill:white;filter:drop-shadow(0 0 5px cyan)}}
+[data-paused=true] .method-map * {animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.method-map * {animation:none!important}}

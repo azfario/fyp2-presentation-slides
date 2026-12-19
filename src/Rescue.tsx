@@ -16,6 +16,7 @@ export interface RescueMotion extends SceneMotion {
   cursor: number
   analysis: number
   research: number
+  datasetZoom: number
   longitude: number
   fusion: number
   modelFrom: number
@@ -26,7 +27,7 @@ export interface RescueMotion extends SceneMotion {
 }
 
 export const dryRescue: RescueMotion = {
-  seconds: 0, flythrough: 0, overcast: 0, flood: 0, rain: 0, reduced: false, walkStart: 0, stormTime: -1, help: 0, climb: 0, focus: 0, sweep: 0, cursor: 1, analysis: 0, research: 0, longitude: 23, fusion: -1, modelFrom: -1, modelStep: 0, modelMix: 1, modelFade: 0, contribution: 0,
+  seconds: 0, flythrough: 0, overcast: 0, flood: 0, rain: 0, reduced: false, walkStart: 0, stormTime: -1, help: 0, climb: 0, focus: 0, sweep: 0, cursor: 1, analysis: 0, research: 0, datasetZoom: 1, longitude: 23, fusion: -1, modelFrom: -1, modelStep: 0, modelMix: 1, modelFade: 0, contribution: 0,
 }
 export const floodDuration=8.4
 export const atBridge: RescueMotion = { ...dryRescue, overcast:1, flood:1, rain:1, stormTime:floodDuration }

@@ -49,9 +49,10 @@ Build 5 uses the same simulated overhead view as the office display. The cyan ma
 | Build | Presenter cue |
 | --- | --- |
 | 1 · Project title | Hold on Final Year Project 2 · 17003R. “Can a lightweight network map flooded areas accurately while keeping processing time and memory use low?” Press Next once to move the title up and reveal all three objectives. |
-| 1 · Research objectives | “First, we develop lightweight models that mark flooded areas in satellite images. Second, we compare their predictions with labelled water masks to measure accuracy. Third, we measure how long each image takes to process, how many images the model can process per second and how much memory it uses.” Press Next to introduce Sen1Floods11. |
-| 2 · Sen1Floods11 Dataset | “Sen1Floods11 covers 120,406 square kilometres. Each marker names the country where a flood event was recorded in the original study.” Let the globe turn so the audience can see all eleven countries. The figures remain on screen until you press Next. |
-| 2 · Multimodal Satellite Data Fusion | “These satellites observe the same area in India. Radar works day and night and can penetrate clouds. Optical bands add spectral information that helps distinguish water from land. Combining the two radar channels with thirteen optical bands gives fifteen input channels.” Point to the mask. “The cyan pixels show water in the hand-labelled reference map. We use that map to evaluate the model.” |
+| 1 · Research objectives | “First, we develop lightweight models that mark flooded areas in satellite images. Second, we compare their predictions with labelled water masks to measure accuracy. Third, we measure how long each image takes to process, how many images the model can process per second and how much memory it uses.” Press Next for the methodology overview. |
+| 2 · Research Methodology | “We start by combining two satellite views of the same area. We prepare those images for training, develop four models and measure how accurately and efficiently they map water. Finally, we compare the results to see what each model gains or gives up.” Pause on all five stages. Press Next to zoom into the globe under Data Preparation. |
+| 3 · Sen1Floods11 Dataset | “Sen1Floods11 covers 120,406 square kilometres. Each marker names the country where a flood event was recorded in the original study.” Let the globe turn so the audience can see all eleven countries. The figures remain on screen until you press Next. |
+| 3 · Multimodal Satellite Data Fusion | “These satellites observe the same area in India. Radar works day and night and can penetrate clouds. Optical bands add spectral information that helps distinguish water from land. Combining the two radar channels with thirteen optical bands gives fifteen input channels.” Point to the mask. “The cyan pixels show water in the hand-labelled reference map. We use that map to evaluate the model.” |
 
 ### Build 1 · Research objectives from the FYP2 report
 
@@ -63,15 +64,19 @@ Section 1.3, page 15, gives the following objectives.
 
 The slide uses “frames per second” for FPS. The wording above follows the report.
 
-### Build 2 · Dataset and satellite imagery
+### Build 2 · Research Methodology
+
+[Open the diagram](http://127.0.0.1:4386/?slide=3&build=2). The five stages follow Figure 3.1 in the FYP2 report. The upper-left label tracks the current stage. Data Preparation covers the dataset and fusion. Data Preprocessing covers standardisation, augmentation and splitting. Model Development begins with training. Slide 4 starts with Model Evaluation and moves to Comparative Analysis for the trade-off and prediction comparisons.
+
+### Build 3 · Dataset and satellite imagery
 
 The original [Sen1Floods11 paper](https://openaccess.thecvf.com/content_CVPRW_2020/papers/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.pdf#page=4) lists 11 flood events. The figures for continents, biomes and ecoregions describe the dataset as a whole. The v1.1 metadata also includes Colombia, which is outside the paper’s 11-event list.
 
 The illustrated satellite paths show co-located observations. They do not reconstruct actual orbits. Sen1Floods11 chip India_900498 contains the two radar channels, 13 optical bands and a separate hand label. The mask is never part of the input. The radar preview combines VV and VH, and the optical preview uses bands 4, 3 and 2. In the mask, cyan marks water, dark blue marks land and grey indicates unlabelled pixels.
 
-### Build 3 · Data Preprocessing and Training Strategy
+### Build 4 · Data Preprocessing and Training Strategy
 
-[Start on the fused input](http://127.0.0.1:4386/?slide=3&build=2&view=fused). Allow each of the four animations to finish before advancing. Back returns to fusion.
+[Start on the fused input](http://127.0.0.1:4386/?slide=3&build=3&view=fused). Allow each of the four animations to finish before advancing. Back returns to fusion.
 
 1. **Standardisation.** “We’ve seen the 15 channels together. Let’s look at how we prepare them. We’re switching to a training image from India. Each Sentinel-2 band has its own range of values. For each band, we subtract its training mean and divide by its training standard deviation. Watch the near-infrared histogram. The scale changes and the shape stays the same.”
 2. **Data augmentation.** “The gold square marks a 256 by 256 crop. Watch the water in the image and the cyan area in the mask. They move together as we flip and rotate the crop. In training, we choose transformations at random and apply the same ones to all 15 channels and the label.”
@@ -80,7 +85,7 @@ The illustrated satellite paths show co-located observations. They do not recons
 
 **If asked about the results.** The 81.11% peak is one run. Slide 4 reports 80.79% validation IoU averaged across three runs. Neither the Hand Test nor the Bolivia Test determines the checkpoint. The 13-band example illustrates the method in FYP2 §§3.2.4–3.2.5. Archived BiSeNetV2 and DeepLabV3+ baseline notebooks used min–max scaling, so avoid claiming that every historical run used this exact preprocessing. See §3.3 for augmentation and §3.4.4 and Table 3.6 for the training schedule.
 
-### Build 4 · The Four Lightweight Deep Learning Models
+### Build 5 · The Four Lightweight Deep Learning Models
 
 From the training pipeline, press Next to zoom through Model evaluation into the lab. The model platforms show how information moves from that input on the left to a water map on the right. Each diagram stays on screen until you advance.
 
@@ -96,9 +101,9 @@ Hold on Improved Fast-SCNN. Press Next once. As all four models come into view, 
 
 The river tiles illustrate the task. The stacks represent processing stages. The number of plates and the speed of the pulses carry no quantitative meaning.
 
-### Build 5 · Research contribution — Improved Fast-SCNN
+### Build 6 · Research contribution — Improved Fast-SCNN
 
-The camera move and the downsampling explanation share the first stop. Pressing Next during either part takes you to the completed downsampling view. Press Next again to introduce the decoder. Back returns to the completed Improved Fast-SCNN view in Build 4. R replays the current explanation. To repeat the camera move, press Back and then Next.
+The camera move and the downsampling explanation share the first stop. Pressing Next during either part takes you to the completed downsampling view. Press Next again to introduce the decoder. Back returns to the completed Improved Fast-SCNN view in Build 5. R replays the current explanation. To repeat the camera move, press Back and then Next.
 
 | Stop | Presenter cue |
 | --- | --- |
@@ -119,7 +124,7 @@ The camera move and the downsampling explanation share the first stop. Pressing 
 
 ## Build 1 · Mean IoU across three evaluation splits
 
-[Start at the 1.21% gauge](http://127.0.0.1:4386/?slide=3&build=5&view=parameters). Allow each animation to finish before advancing. The row colours match the bars, and a cyan diamond marks each highest mean. As in Figure 4.1, the chart runs from 70% to 85% in steps of 5 percentage points. Use the table to compare exact scores. Bar lengths show the amount above 70%.
+[Start at the 1.21% gauge](http://127.0.0.1:4386/?slide=3&build=6&view=parameters). Allow each animation to finish before advancing. The row colours match the bars, and a cyan diamond marks each highest mean. As in Figure 4.1, the chart runs from 70% to 85% in steps of 5 percentage points. Use the table to compare exact scores. Bar lengths show the amount above 70%.
 
 | Next | Presenter cue |
 | --- | --- |

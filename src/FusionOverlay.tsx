@@ -1,3 +1,4 @@
+import { Methodology } from './Methodology'
 import gsap from 'gsap'
 import { asset } from './Globe'
 import { events } from './events'
@@ -12,8 +13,10 @@ const sensors=[
   ['Sentinel-2','Multispectral optical imagery','13 channels','Spectral information','Land and water characteristics','Complementary spectral information']
 ]
 
-export function FusionOverlay({overlayRef}:{overlayRef?:React.RefObject<HTMLElement|null>}){
+export function FusionOverlay({overlayRef,overview=false}:{overview?:boolean;overlayRef?:React.RefObject<HTMLElement|null>}){
   return <section className="fusion-copy" ref={overlayRef}>
+    {overlayRef && <Methodology hidden={!overview}/>}
+    {!overview && <>
     <div className="dataset-overview">
       <h1>Sen1Floods11 <em>Dataset</em></h1>
       <dl>{data.map(([key,value])=><div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
@@ -41,12 +44,14 @@ export function FusionOverlay({overlayRef}:{overlayRef?:React.RefObject<HTMLElem
         <figcaption>Ground truth water mask</figcaption>
       </figure>
     </div>
+    </>}
   </section>
 }
 
 export function animateDataset(tl:gsap.core.Timeline,root:HTMLElement,motion:RescueMotion,
   fusion:boolean,instant:boolean,setPhase:(phase:string)=>void){
   const find=gsap.utils.selector(root)
+  gsap.set(find('.method-map'),{display:'none'})
   const overview=find('.dataset-overview, .event-key')
   const view=find('.fusion-view')
   const parts=find('.fusion-view h1, .sensor h2, .sensor-data, .tile-id, .fusion-total, .truth-mask')

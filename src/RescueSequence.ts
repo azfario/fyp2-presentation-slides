@@ -1,3 +1,4 @@
+import { animateMethodology, zoomToDataset } from './Methodology'
 import { animateDataset } from './FusionOverlay'
 import { animateResearch, revealObjectives, researchEnd } from './ResearchOverlay'
 import { analysisEnd, animateAnalysis } from './AnalysisOverlay'
@@ -12,15 +13,16 @@ export const bridgeBuild = 5
 export const monitorBuild = 6
 export const segmentationBuild = 7
 export const researchBuild = 8
-export const datasetBuild = 9
-export const trainingBuild = 10
-export const modelBuild = 11
-export const contributionBuild = 12
-export const performanceBuild = 13
-export const efficiencyBuild = 14
-export const tradeoffBuild = 15
-export const qualitativeBuild = 16
-export const conclusionBuild = 17
+export const methodologyBuild = 9
+export const datasetBuild = 10
+export const trainingBuild = 11
+export const modelBuild = 12
+export const contributionBuild = 13
+export const performanceBuild = 14
+export const efficiencyBuild = 15
+export const tradeoffBuild = 16
+export const qualitativeBuild = 17
+export const conclusionBuild = 18
 
 interface RescueSequence {
   timeline: gsap.core.Timeline
@@ -39,16 +41,29 @@ interface RescueSequence {
 export function addRescueSequence({
   timeline, previous, destination, instant, pose, motion, highlights, overlay, setScene, setPhase, monitorView,
 }: RescueSequence) {
+  if (destination === methodologyBuild) {
+    Object.assign(pose,datasetFrame)
+    Object.assign(motion,dryRescue,{datasetZoom:0,reduced:instant})
+    setScene('dataset')
+    setPhase('methodology')
+    if(overlay)animateMethodology(timeline,overlay,instant || previous===datasetBuild)
+    return
+  }
   if (destination === datasetBuild) {
+    const zoom = previous === methodologyBuild && !instant
+    const longitude = motion.longitude
     Object.assign(motion,dryRescue,{reduced:instant})
     Object.assign(pose,datasetFrame)
     setScene('dataset')
     const restore = previous === trainingBuild
-    if(overlay)animateDataset(timeline,overlay,motion,restore,instant || restore,setPhase)
+    if(overlay && zoom){
+      Object.assign(motion,{longitude,datasetZoom:0})
+      zoomToDataset(timeline,overlay,motion,setPhase)
+    } else if(overlay)animateDataset(timeline,overlay,motion,restore,instant || restore,setPhase)
     return
   }
   if (destination === researchBuild) {
-    if(previous===datasetBuild && overlay){
+    if(previous===methodologyBuild && overlay){
       Object.assign(pose,labFrame)
       Object.assign(motion,dryRescue,{research:researchEnd,reduced:instant})
       setScene('research')

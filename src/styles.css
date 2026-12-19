@@ -350,8 +350,8 @@ button:focus-visible { outline: 2px solid #72f6da; outline-offset: 4px; }
 .objectives p {text-wrap:pretty}
 .scene-8 .notes p {white-space:pre-line}
 
-.scene-11[data-phase="input-zoom"] .screen, .scene-9 .screen {background:radial-gradient(ellipse at 64% 42%,#10283e 0%,#061321 50%,#030912 95%)}
-.scene-11[data-phase="input-zoom"] .shade, .scene-9 .shade {background:linear-gradient(0deg,#020813db,transparent 15%)}
+.scene-12[data-phase="input-zoom"] .screen, .scene-10 .screen {background:radial-gradient(ellipse at 64% 42%,#10283e 0%,#061321 50%,#030912 95%)}
+.scene-12[data-phase="input-zoom"] .shade, .scene-10 .shade {background:linear-gradient(0deg,#020813db,transparent 15%)}
 .fusion-copy,.fusion-view {position:absolute;inset:0;pointer-events:none}
 .fusion-copy h1 {font-weight:630;letter-spacing:-.052em;font-size:3.54cqw;line-height:1.13}
 .dataset-overview {position:absolute;left:6%;width:37.5%;top:18%}

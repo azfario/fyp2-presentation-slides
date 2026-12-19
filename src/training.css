@@ -1,5 +1,5 @@
-.scene-10 .screen {background:radial-gradient(ellipse at 64% 42%,#10283e 0%,#061321 50%,#030912 95%)}
-.scene-10 .shade {background:linear-gradient(0deg,#020813db,transparent 15%)}
+.scene-11 .screen {background:radial-gradient(ellipse at 64% 42%,#10283e 0%,#061321 50%,#030912 95%)}
+.scene-11 .shade {background:linear-gradient(0deg,#020813db,transparent 15%)}
 .training-scene,.training-view,.prep-previous {position:absolute;inset:0;pointer-events:none}
 .training-view {
   color:#f0f9ff;text-align:center;
@@ -81,7 +81,7 @@
 .model-entry .train-path li:last-child::before {display:none}
 
 /* Keep the lab stationary as the evaluation step moves to the centre. */
-.training-scene .training-view,.scene-11[data-phase="training-zoom"] .screen {
+.training-scene .training-view,.scene-12[data-phase="training-zoom"] .screen {
   background:linear-gradient(#010d18a8,transparent 42%,#02091580),#030913 url('./model-lab.svg') center/cover;
 }
-.scene-11[data-phase="training-zoom"] .shade {background:transparent}
+.scene-12[data-phase="training-zoom"] .shade {background:transparent}

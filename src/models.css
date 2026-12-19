@@ -1,8 +1,8 @@
-.scene-11 .screen {
+.scene-12 .screen {
   background: #030913 url('./model-lab.svg') center / cover;
 }
-.scene-11 .shade { background: linear-gradient(transparent 81%, #020815de); }
-.scene-11[data-phase="comparison"] .shade {
+.scene-12 .shade { background: linear-gradient(transparent 81%, #020815de); }
+.scene-12[data-phase="comparison"] .shade {
   background:linear-gradient(transparent 54%,#030b18e6 65%,#030b18b0 85%,#020715df);
 }
 .models-copy, .model-solo, .network-labels { position:absolute; inset:0; text-align:center; pointer-events:none }

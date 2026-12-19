@@ -16,11 +16,12 @@ Build 4 uses the same Sarawak boundary and NASA regional texture as Slide 1. Aft
 
 ## Slide 3
 
+- The methodology overview follows FYP2 Figure 3.1. The globe uses the dataset scene. The stacked tiles and water mask use the local India_900498 sample. The miniature network and chart illustrate the stages.
 - The five dataset figures and eleven event countries follow [Bonafilia et al. (2020), abstract and Table 1](https://openaccess.thecvf.com/content_CVPRW_2020/papers/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.pdf). Markers use approximate footprint centres from the local Sen1Floods11 v1.1 metadata, with the India marker anchored to the displayed tile.
 - The source is [Sen1Floods11](https://github.com/cloudtostreet/Sen1Floods11) from the workspace. All displayed imagery and channel textures in `public/assets/sen1` come from India_900498. The two Sentinel-1 and 13 Sentinel-2 channels are stretched independently between their first and 99th percentiles for display. The mask uses the original hand labels. The scan is schematic.
 - The assets are bundled for offline playback. To regenerate them from the original workspace run `python review/prepare-fusion.py` with rasterio and numpy, followed by `node review/render-fusion.mjs`.
 
-### Build 3 · Preprocessing and training
+### Build 4 · Preprocessing and training
 
 Run `python review/training-data.py` from the project folder with NumPy, Pillow and Rasterio to recreate `public/assets/training/` and `src/training.json`. The offline presentation needs only the exports. Source files stay in the local Sen1Floods11 v1.1 data directory under `../New Baseline Code after Review` and the experiment repository `../lightweight-deep-networks-flood-segmentation-FYP`.
 

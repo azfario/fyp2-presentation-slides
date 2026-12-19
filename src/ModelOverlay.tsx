@@ -79,7 +79,7 @@ export const platformX = (i:number) => (i - (models.length-1)/2) * 3.92
 export const closeModel = (i:number,distance:number) => ({x:platformX(i),targetX:platformX(i),
   y:.62+.12*.316,targetY:.62+.12*.316,z:distance*.316})
 
-// Match the input and output centres of the expanded network to Build 5.
+// Match the input and output centres of the expanded network to Build 6.
 const detailScale = 4.57 / 6.06
 const detailFrameScale = .316 * detailScale
 const detailOrigin:[number,number,number] = [platformX(0),.62-.66*detailFrameScale,0]

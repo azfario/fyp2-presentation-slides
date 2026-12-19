@@ -30,10 +30,10 @@ for(const mode of record?['3d']:['3d','reduced','static']){
       return route.abort()
     })
     const state=async(phase,busy=false)=>{
-      const build=phase==='fused'?2:phase==='comparison'||phase==='training-zoom'?4:3
+      const build=phase==='fused'?3:phase==='comparison'||phase==='training-zoom'?5:4
       assert.deepEqual(await main.evaluate(m=>[m.dataset.slide,m.dataset.build,m.dataset.phase,m.dataset.busy]),
         ['3',String(build),phase,String(busy)])
-      assert.equal(await page.locator('.progress-track i').count(),5)
+      assert.equal(await page.locator('.progress-track i').count(),6)
     }
     const paired=async()=>{
       for(const selector of ['.paired-patch','.paired-patch img']){
@@ -74,7 +74,7 @@ for(const mode of record?['3d']:['3d','reduced','static']){
       }
     }
     await page.clock.install({time:new Date('2026-12-19T10:00:00Z')})
-    await page.goto(base+'/?slide=3&build=2&view=fused')
+    await page.goto(base+'/?slide=3&build=3&view=fused')
     await page.locator('main[data-phase="fused"][data-busy="false"]').waitFor()
     await page.clock.pauseAt(new Date((await page.evaluate(()=>Date.now()))+350))
     await page.evaluate(()=>document.fonts.ready)
@@ -166,7 +166,7 @@ for(const mode of record?['3d']:['3d','reduced','static']){
     assert.equal(await main.getAttribute('data-slide'),'1')
     await page.clock.resume()
     await page.setViewportSize({width:1280,height:720})
-    await page.goto(base+'/?slide=3&build=3')
+    await page.goto(base+'/?slide=3&build=4')
     await page.locator('main[data-phase="standardisation"]').waitFor()
     if(await main.getAttribute('data-busy')==='true')await next()
     await check(0)

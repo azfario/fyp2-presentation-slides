@@ -1,3 +1,4 @@
+import { StageLabel } from './Methodology'
 import { Canvas } from '@react-three/fiber'
 import gsap from 'gsap'
 import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
@@ -16,7 +17,7 @@ import { Tradeoff, animateTradeoff, tradeoffStops } from './Tradeoff'
 import { Qualitative, animateQualitative, qualitativeStops } from './Qualitative'
 import { Conclusion, animateConclusion, conclusionStops } from './Conclusion'
 import { Training, animateTraining, trainingStops } from './Training'
-import { addRescueSequence, trainingBuild, conclusionBuild, qualitativeBuild, tradeoffBuild, efficiencyBuild, performanceBuild, contributionBuild, modelBuild, datasetBuild, researchBuild, segmentationBuild, monitorBuild, bridgeBuild, floodBuild, sarawakBuild } from './RescueSequence'
+import { addRescueSequence, trainingBuild, conclusionBuild, qualitativeBuild, tradeoffBuild, efficiencyBuild, performanceBuild, contributionBuild, modelBuild, datasetBuild, methodologyBuild, researchBuild, segmentationBuild, monitorBuild, bridgeBuild, floodBuild, sarawakBuild } from './RescueSequence'
 
 const builds = [
   { name: 'Project title', note: 'Introduce the team, supervisor and project. Click Next or press Right Arrow to zoom into Malaysia.' },
@@ -28,6 +29,7 @@ const builds = [
   { name: 'Manual flood monitoring', note: 'Follow the camera from the bridge into orbit. The satellite scans Sarawak. Point out the river and submerged roads in the overhead view. Press Next to follow the bridge image onto the centre monitor. The team compares it with an earlier image to check where water has spread. Manual flood monitoring is time-consuming.' },
   { name: 'Automated Flood Segmentation', note: 'The network uses local details and surrounding patterns to mark water in cyan. Automation can speed up repeat mapping. Larger models can need more computation and memory, which can slow inference on smaller devices. The prediction and resource readings are illustrative.' },
   { name: 'Research Objectives', note: objectiveNotes },
+  { name: 'Research Methodology', note: 'We prepare and preprocess the satellite data, develop four models, evaluate their accuracy and computational cost, and compare the results. Press Next to zoom into Data Preparation.' },
   { name: 'Dataset and satellite data fusion', note: 'Sen1Floods11 covers eleven flood events. The markers show their approximate locations. Press Next to compare the radar and optical views of the same area in India. We combine the two radar channels and thirteen optical bands. The hand-labelled mask is the reference used to evaluate predictions.' },
   { name: 'Data Preprocessing and Training Strategy', note: trainingStops[0].note },
   { name: 'The Four Lightweight Deep Learning Models', note: 'All four models use the same 15-channel input. Press Next to examine each model in turn, starting with Original Fast-SCNN. Compare how each combines local detail with the wider scene. The diagrams show data flow, and their animation speeds do not represent measured inference times.' },
@@ -99,7 +101,7 @@ function Overlay({ index, step, overlayRef, rewind, gaugeZoom, rotate, fromSavin
   if (index === contributionBuild) return <Contribution step={step} overlayRef={overlayRef} rewind={rewind} />
   if (index === trainingBuild) return <Training step={step} overlayRef={overlayRef}/>
   if (index === modelBuild) return <ModelOverlay overlayRef={overlayRef} step={step} title={builds[index].name} />
-  if (index === datasetBuild) return <FusionOverlay overlayRef={overlayRef} />
+  if (index === methodologyBuild || index === datasetBuild) return <FusionOverlay overview={index === methodologyBuild} overlayRef={overlayRef} />
   if (index === researchBuild) return <ResearchOverlay overlayRef={overlayRef} />
   if (index === segmentationBuild) return <AnalysisOverlay overlayRef={overlayRef} />
   if (index === monitorBuild) return <section ref={overlayRef}>
@@ -149,7 +151,7 @@ export function Presentation() {
     const slide = params.get('slide')
     if (slide === '5') return conclusionBuild
     if (slide === '4') return build === 4 ? qualitativeBuild : build === 3 ? tradeoffBuild : build === 2 ? efficiencyBuild : performanceBuild
-    if (slide === '3') return build === 5 ? contributionBuild : build === 4 ? modelBuild : build === 3 ? trainingBuild : build === 2 ? datasetBuild : researchBuild
+    if (slide === '3') return [researchBuild, methodologyBuild, datasetBuild, trainingBuild, modelBuild, contributionBuild][build-1] ?? researchBuild
     if (slide !== '2') return null
     // Previous review links for Slide 2 Build 6 still open the relocated title.
     if (build === 6) return researchBuild
@@ -493,6 +495,11 @@ export function Presentation() {
   const build = index - slideStart + 1
   const atCity = index === monitorBuild && phase === 'city'
   const atOffice = index === monitorBuild && phase === 'review'
+  const stageNumber = index === datasetBuild ? 1
+    : index === trainingBuild ? (step === trainingStops.length - 1 ? 3 : 2)
+    : index === modelBuild || index === contributionBuild ? 3
+    : index === performanceBuild || index === efficiencyBuild ? 4
+    : index === tradeoffBuild || index === qualitativeBuild ? 5 : 0
   const atDataset = index === datasetBuild && phase === 'dataset'
   const atFusion = index === datasetBuild && phase === 'fused'
   const atModels = index === modelBuild
@@ -518,7 +525,7 @@ export function Presentation() {
   return <main ref={stage} className={`presentation scene-${index}`} data-slide={slide} data-build={build} data-phase={phase} data-busy={busy} data-paused={paused} data-mode={staticMode ? 'static' : '3d'} aria-label="Flood segmentation presentation">
     <div className="screen">
       <div className="visual" aria-hidden="true">
-        {staticMode ? (result || (contribution && step >= 2) ? null : <div className="still" style={{ backgroundImage: `url(${asset(contribution ? 'contribution/still-'+step+'.webp' : atCity ? 'city-overhead.webp' : `still-${atModels ? 12 + step : atFusion ? 11 : index + 1}.webp`)})` }} />) :
+        {staticMode ? (index === methodologyBuild || result || (contribution && step >= 2) ? null : <div className="still" style={{ backgroundImage: `url(${asset(contribution ? 'contribution/still-'+step+'.webp' : atCity ? 'city-overhead.webp' : `still-${atModels ? 12 + step : atFusion ? 11 : atDataset ? 10 : index + 1}.webp`)})` }} />) :
           <SceneBoundary onError={useStatic}>
             <Canvas shadows="percentage" dpr={[1, 1.4]} camera={{ fov: 39, near: 0.025, far: 320 }} gl={{ alpha: true, antialias: true, powerPreference: 'high-performance' }}
               onCreated={({ gl }) => {
@@ -540,12 +547,13 @@ export function Presentation() {
       {index > 0 && <div className="shade" aria-hidden="true" />}
       {(index === sarawakBuild && phase === 'dry' || (index === floodBuild && phase === 'overcast')) && scene === 'neighbourhood' && <span className="view-caption">Illustrative town · Sarawak</span>}
       {index === bridgeBuild && phase === 'help' && <span className="sr-only">Eight residents are stranded on the bridge. One calls out “Help!”</span>}
-      <Overlay key={contribution || result ? 'stop-'+revision : index}
+      <Overlay key={contribution || result ? 'stop-'+revision : index === methodologyBuild ? datasetBuild : index}
         staticMode={staticMode} fromShoreline={command.current.fromShoreline && !staticMode && !reduced.current.matches}
         fromLatency={command.current.fromLatency && !staticMode && !reduced.current.matches}
         fromSavings={command.current.fromSavings && !staticMode && !reduced.current.matches}
         rotate={command.current.rotate && !staticMode && !reduced.current.matches}
         gaugeZoom={command.current.gaugeZoom && !staticMode && !reduced.current.matches} rewind={command.current.rewind && !staticMode && !reduced.current.matches} index={index} step={step} overlayRef={overlay} />
+      {stageNumber > 0 && <StageLabel number={stageNumber}/>}
       {index > 0 && fullscreenError && <div className="fullscreen-error" role="status">Fullscreen is unavailable in this window.</div>}
       {index > 0 && <footer className="navigation">
         <div className="progress" aria-live="polite">
@@ -563,7 +571,7 @@ export function Presentation() {
           <button title="Previous build (Left Arrow)" aria-label="Previous build" disabled={!ready || index === 0} onClick={() => move(index - 1)}>←</button>
           <button className="next" title={busy ? 'Finish animation (Right Arrow)' : atEnd ? 'End of presentation' :
             atCity ? 'Reveal the monitoring office (Right Arrow)' : nextTitle ? nextTitle + ' (Right Arrow)' :
-            atDataset ? 'Show satellite fusion (Right Arrow)' : atProjectTitle ? 'Show research objectives (Right Arrow)' : 'Next build (Right Arrow)'}
+            index === methodologyBuild ? 'Zoom into Data Preparation (Right Arrow)' : atDataset ? 'Show satellite fusion (Right Arrow)' : atProjectTitle ? 'Show research objectives (Right Arrow)' : 'Next build (Right Arrow)'}
             aria-label="Next build" disabled={!ready || atEnd} onClick={() => move(index + 1)}>→</button>
         </nav>
       </footer>}
