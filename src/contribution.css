@@ -1,5 +1,5 @@
-:is(.scene-13,.scene-14,.scene-15,.scene-16,.scene-17) .screen { background:#030913 url('./model-lab.svg') center/cover }
-:is(.scene-13,.scene-14,.scene-15,.scene-16,.scene-17) .shade {background:linear-gradient(#010b1688,transparent 32%,transparent 53%,#030d1aa6 91%,#020914e8)}
+:is(.scene-13,.scene-14,.scene-15,.scene-16) .screen { background:#030913 url('./model-lab.svg') center/cover }
+:is(.scene-13,.scene-14,.scene-15,.scene-16) .shade {background:linear-gradient(#010b1688,transparent 32%,transparent 53%,#030d1aa6 91%,#020914e8)}
 .scene-13:is([data-phase="predictions"],[data-phase="parameters"]) .visual {visibility:hidden}
 .contribution {
   position:absolute;inset:0;pointer-events:none;text-align:center;

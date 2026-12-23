@@ -13,7 +13,7 @@
 }
 .models-heading b {letter-spacing:.075em;color:var(--accent); padding-right:1.1cqw; border-right:1px solid #89b9ca66}
 .network-labels span {
-  position:absolute; translate:-50% -50%; white-space:nowrap;
+  position:absolute; translate:-50% -50%; white-space:pre;line-height:1.16;
   font-size:1.27cqw; font-weight:550; color:#e4f3ff; letter-spacing:-.015em;
   text-shadow:0 1px 6px #000,0 0 14px #020618;
 }
@@ -34,3 +34,37 @@
   position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(ellipse at center,#cefff9,#54d2da 25%,#145973 56%,#07172a 90%);
 }
+
+.model-objective {
+  position:absolute; inset:0; overflow:hidden; text-align:center; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,#00426044,transparent 68%),#030913 url('./model-lab.svg') center / cover;
+}
+.objective-status {
+  position:absolute; top:27%; width:100%; display:flex; align-items:center; justify-content:center;
+  gap:1cqw; color:#65f6e5; font-size:1.53cqw; font-weight:660; letter-spacing:.13em; text-transform:uppercase;
+}
+.objective-status::before,.objective-status::after {
+  content:""; width:8cqw; height:1px; background:linear-gradient(90deg,transparent,#69f8edac);
+}
+.objective-status::after { transform:rotate(180deg) }
+.objective-status svg {width:2.55cqw; filter:drop-shadow(0 0 .5cqw #33e8d591)}
+.model-objective h1 {
+  position:absolute; top:50%; translate:0 -50%; width:100%; color:#eff7ff;
+  font-size:3.08cqw; line-height:4.82cqw; letter-spacing:-.042em; font-weight:540;
+}
+.model-objective h1 > * {display:block;white-space:nowrap}
+.model-objective strong {
+  color:#62f4e5; font-size:3.74cqw; font-weight:670; letter-spacing:-.045em;
+  text-shadow:0 0 1.65cqw #29e9df38;
+}
+
+.objective-previous {position:absolute;inset:0;pointer-events:none}
+.model-objective:is([data-objective="2"],[data-objective="3"]) .objective-status {top:22%}
+.model-objective:is([data-objective="2"],[data-objective="3"]) h1 {
+  top:52%; font-size:2.32cqw; line-height:1.35;
+}
+.model-objective:is([data-objective="2"],[data-objective="3"]) h1 span:last-child {
+  white-space:normal; width:73%; margin:.85cqw auto 0; text-wrap:balance;
+  letter-spacing:-.025em; font-weight:490;
+}
+.model-objective[data-objective="3"] h1 span:last-child {max-width:63%}

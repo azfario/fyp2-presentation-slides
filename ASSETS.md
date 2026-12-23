@@ -16,7 +16,7 @@ Build 4 uses the same Sarawak boundary and NASA regional texture as Slide 1. Aft
 
 ## Slide 3
 
-- The methodology overview follows FYP2 Figure 3.1. The globe uses the dataset scene. The stacked tiles and water mask use the local India_900498 sample. The miniature network and chart illustrate the stages.
+- The methodology overview uses the supplied five-column reference. The globe uses the dataset scene. The stacked tiles and water mask use the local India_900498 sample. The histogram and architecture sketches illustrate the stages. The comparison chart uses the validation means from Table 4.1, shared with Slide 4 in `src/scores.ts`.
 - The five dataset figures and eleven event countries follow [Bonafilia et al. (2020), abstract and Table 1](https://openaccess.thecvf.com/content_CVPRW_2020/papers/w11/Bonafilia_Sen1Floods11_A_Georeferenced_Dataset_to_Train_and_Test_Deep_Learning_CVPRW_2020_paper.pdf). Markers use approximate footprint centres from the local Sen1Floods11 v1.1 metadata, with the India marker anchored to the displayed tile.
 - The source is [Sen1Floods11](https://github.com/cloudtostreet/Sen1Floods11) from the workspace. All displayed imagery and channel textures in `public/assets/sen1` come from India_900498. The two Sentinel-1 and 13 Sentinel-2 channels are stretched independently between their first and 99th percentiles for display. The mask uses the original hand labels. The scan is schematic.
 - The assets are bundled for offline playback. To regenerate them from the original workspace run `python review/prepare-fusion.py` with rasterio and numpy, followed by `node review/render-fusion.mjs`.
@@ -30,18 +30,17 @@ Run `python review/training-data.py` from the project folder with NumPy, Pillow 
 - The training demonstration uses a fixed top-right crop for reproducibility. In the experiment the crop, flips and quarter turns are random. The split stacks show three representative optical tiles per split, selected by row in `shared/splits`. The counters report full sample counts.
 - The chart uses all 30 validation IoUs from `P2/results/runs/fastscnn/seed_42/finetune_history.csv`. The best epoch is 26, with 81.1101% before rounding. This is one example of checkpoint selection.
 
+### Build 5 · Model architectures
+
+The four diagrams follow the experimental model definitions in the P1 and P2 seed 42 notebooks. The Fast-SCNN skip connection carries one-eighth-resolution features into fusion. The P2 decoder takes quarter-resolution features and fused context, then adds its resized correction to the resized classifier scores. BiSeNetV2 combines the detail and semantic branches through bilateral guided aggregation. DeepLabV3+ uses five ASPP paths (pointwise, dilation rates 6, 12 and 18, and image pooling) and a low-level feature connection to its decoder.
+
+The first column of Figure 4.4 supplies the Bolivia 1 Sentinel-2 RGB preview and four corresponding seed 42 predictions. The RGB face represents the fused input. The model colours tint the saved masks for display. The internal stacks are schematic.
+
+To refresh the offline views, run `npm run build`, serve the build at `http://127.0.0.1:4386` or set `PREVIEW_URL`, then run `node review/render-architectures.mjs --export` with Chrome and FFmpeg installed. Rebuild to include the updated stills and the transparent Slide 5 render. Run `node review/render-architectures.mjs --static` to check them with WebGL disabled.
+
 ## Slide 4
 
-Build 4 uses `public/assets/bolivia/figure-4-4.png`, a byte-for-byte copy of `../documentation_work/final_flow/Figure_4_4_Bolivia_four_models_seed42.png`. The browser selects the six original panels for Bolivia 11 and Bolivia 1. The dark Bolivia 1 RGB panel has a display-only gamma adjustment. Ground truth pixels without a valid label appear grey. The four model masks use the original black and white values.
-
-The 512 × 512 panels repeat each native pixel twice along each axis. The close-ups use these zero-based coordinates in the native 256 × 256 grid, measured from the top left.
-
-| Scene | Feature | Left | Top | Side |
-| --- | --- | ---: | ---: | ---: |
-| Bolivia 11 | Narrow channel | 156 | 130 | 96 |
-| Bolivia 1 | Irregular shoreline | 50 | 100 | 64 |
-
-Run `python review/verify-bolivia.py` with NumPy and Pillow to verify the source hash, geometry, labels, valid pixels and exact contour areas. Add `--export` to rebuild the boundary coordinates in `src/bolivia.json`. Only labels and validity come from `../documentation_work/qualitative_prediction_comparison/prediction_evidence_final_seed42.npz`. All predictions come from Figure 4.4. The browser draws the outlines on a separate layer. No model execution or external connection is required for playback.
+Build 3 displays `public/assets/india-900498-demo.png`, an unchanged local copy of the supplied `demo-70ce4c179e3c (1).png`. The app screenshot and its measurements cover one 512 × 512 tile. No live inference is required. The Figure 4.4 image remains available for the Slide 3 architecture diagrams.
 
 ## Slide 5
 

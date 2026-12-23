@@ -98,7 +98,7 @@ export function Contribution({overlayRef,step,rewind}:{overlayRef?:RefObject<HTM
         {models.map(model=><span key={model.name} style={{color:model.color}}>{model.name}</span>)}
       </div>
       <div className="stage-focus">
-        <span>{models[0].labels[0][2]}</span>
+        <span>Downsampling</span>
       </div>
     </div>}
     <div className="contribution-heading">

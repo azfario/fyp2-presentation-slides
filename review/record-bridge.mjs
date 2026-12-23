@@ -22,16 +22,16 @@ try {
   assert.equal(await main.getAttribute('data-mode'),'3d')
   const checks=new Map([
     [35,['dry','01-walking']],[153,['rain','02-running']],[214,['flood','03-rising']],
-    [298,['on-bridge','04-flooded']],[430,['help','05-help']],[501,['pullback','06-pullback']],
-    [613,['scan','07-satellite']],[855,['city','08-overhead']],[1030,['review','09-office']]
+    [298,['on-bridge','04-flooded']],[430,['help','05-help']],[490,['pullback','06-pullback']],
+    [600,['scan','07-satellite']],[780,['city','08-overhead']],[930,['review','09-office']]
   ])
   const video=spawn('ffmpeg.exe',['-loglevel','error','-y','-f','image2pipe','-vcodec','mjpeg','-r','25','-i','-','-c:v','libx264','-preset','veryfast','-crf','17','-pix_fmt','yuv420p','-movflags','+faststart',out+'bridge-to-satellite.mp4'],{stdio:['pipe','ignore','inherit']})
   const done=once(video,'exit')
   try{
     await page.keyboard.press('ArrowRight')
     await page.clock.fastForward(80)
-    for(let frame=0;frame<1060;frame++){
-      if([68,319,450,873].includes(frame))await page.keyboard.press('ArrowRight')
+    for(let frame=0;frame<960;frame++){
+      if([68,319,450,798].includes(frame))await page.keyboard.press('ArrowRight')
       await page.clock.fastForward(40)
       const buf=await page.screenshot({type:'jpeg',quality:95})
       if(!video.stdin.write(buf))await once(video.stdin,'drain')

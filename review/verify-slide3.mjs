@@ -75,6 +75,8 @@ try{
     await done(phase,3,4)
     await next.click()
   }
+  await done('model-objective',3,5)
+  await next.click()
   await done('comparison',3,5)
   assert.deepEqual(await page.locator('.model-row h2').allTextContents(),names)
   for(const [i,name] of names.entries()){

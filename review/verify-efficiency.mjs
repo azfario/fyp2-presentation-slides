@@ -23,7 +23,7 @@ for (const mode of (record?['3d']:['3d','reduced','static'])) {
     const tick=async ms=>{for(let t=0;t<ms;t+=50)await page.clock.fastForward(Math.min(50,ms-t))}
     const state=async (phase,busy=false)=>{
       assert.deepEqual(await page.locator('main').evaluate(m=>[m.dataset.slide,m.dataset.build,m.dataset.phase,m.dataset.busy]),
-        ['4',phase==='improvements'?'1':'2',phase,String(busy)])
+        ['4',['improvements','performance-objective'].includes(phase)?'1':'2',phase,String(busy)])
       if(phase==='improvements')assert.deepEqual(await page.locator('.gain-summary strong').allTextContents(),['+3.96','+4.66','+3.84'])
     }
     const check=async i=>{
@@ -53,6 +53,12 @@ for (const mode of (record?['3d']:['3d','reduced','static'])) {
     await page.clock.pauseAt(new Date((await page.evaluate(()=>Date.now()))+300))
     await page.evaluate(()=>document.fonts.ready)
     await state('improvements')
+    await next()
+    await tick(2000)
+    await state('performance-objective')
+    assert.ok(await page.locator('.model-objective strong').isVisible())
+    await page.screenshot({path:review+'performance-objective.png'})
+
     assert.equal(await page.locator('main').getAttribute('data-mode'),mode==='static'?'static':'3d')
     const nav=await page.locator('.navigation').boundingBox()
     if(record){
@@ -104,14 +110,20 @@ for (const mode of (record?['3d']:['3d','reduced','static'])) {
       await check(i)
     }
     await next()
+    if(mode==='3d')await next()
+    await state('efficiency-objective')
+    await key('r')
+    if(mode==='3d')await next()
+    await state('efficiency-objective')
+    await next()
     await key('ArrowLeft')
-    await check(2)
+    await state('efficiency-objective')
     await key('f')
     await page.waitForFunction(()=>!!document.fullscreenElement)
     await key('f')
     await page.waitForFunction(()=>!document.fullscreenElement)
     await click('Previous build')
-    await state('improvements')
+    await state('performance-objective')
     for(let i=0;i<3;i++){
       for(let j=0;j<=i;j++){
         await next()
@@ -123,7 +135,7 @@ for (const mode of (record?['3d']:['3d','reduced','static'])) {
         if(j<i)await check(j)
       }
       await key('ArrowLeft')
-      await state('improvements')
+      await state('performance-objective')
     }
     await next()
     await click('Restart')

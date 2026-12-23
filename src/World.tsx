@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three'
 import { useTexture } from '@react-three/drei'
 import { ContributionLab, detailFiles } from './ContributionLab'
-import { ModelLab } from './ModelLab'
+import { ModelLab, modelFigure } from './ModelLab'
 import { downsamplingView } from './ModelOverlay'
 import { Dataset } from './Dataset'
 import { ResearchLab } from './ResearchLab'
@@ -101,6 +101,7 @@ export function World({ pose, highlights, scene, motion, paused, openingRotation
   paused: boolean
   openingRotation: boolean
 }) {
+  useTexture(modelFigure)
   useTexture(detailFiles)
   useTexture(monitorImages)
   useTexture(maskFile)

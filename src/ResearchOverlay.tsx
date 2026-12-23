@@ -2,7 +2,7 @@ import gsap from 'gsap'
 import { AnalysisOverlay, animateAnalysis } from './AnalysisOverlay'
 
 // FYP2 report §1.3, p. 15. Keep the original wording for presenter notes.
-const objectives = [
+export const objectives = [
   { verb: 'Develop', text: 'To develop lightweight deep neural network models for flood segmentation from satellite images.' },
   { verb: 'Evaluate', text: 'To evaluate the segmentation performance of the proposed lightweight models using accuracy-based metrics such as pixel accuracy, precision, recall, F1-score, Intersection over Union, and Dice coefficient.' },
   { verb: 'Analyse', text: 'To analyse the computational efficiency of the proposed models in terms of inference time, frame per second (FPS), and memory consumption.' },

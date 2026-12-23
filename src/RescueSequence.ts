@@ -20,9 +20,8 @@ export const modelBuild = 12
 export const contributionBuild = 13
 export const performanceBuild = 14
 export const efficiencyBuild = 15
-export const tradeoffBuild = 16
-export const qualitativeBuild = 17
-export const conclusionBuild = 18
+export const demoBuild = 16
+export const conclusionBuild = 17
 
 interface RescueSequence {
   timeline: gsap.core.Timeline
@@ -121,6 +120,8 @@ export function addRescueSequence({
     timeline.call(setPhase, ['expansion'], 13.55)
     timeline.call(setPhase, ['resources'], 16.6)
     timeline.call(setPhase, ['limits'], analysisEnd)
+    // Scale the 3D animation, overlay and gauges together.
+    timeline.duration(17.6)
     return
   }
 
@@ -155,6 +156,8 @@ export function addRescueSequence({
     }, [], 2.7)
     timeline.to(pose, { ...townFrame, duration: 2.30, ease: 'power1.out' }, 2.7)
     timeline.call(setPhase, ['dry'], 5)
+    // Retime the entire descent so the scene change stays inside the clouds.
+    timeline.duration(3.5)
     return
   }
 
@@ -181,6 +184,8 @@ export function addRescueSequence({
       .call(setPhase,['flood'],4.6)
       .to(motion,{flood:1,duration:3.8,ease:'sine.inOut'},4.6)
       .call(setPhase,['on-bridge'],floodDuration)
+    // Keep the residents, river and camera in sync on the shorter playback.
+    timeline.duration(7.4)
     return
   }
 
@@ -210,9 +215,12 @@ export function addRescueSequence({
 
   const monitorCopy=overlay!.querySelector<HTMLElement>('.copy-monitor')!
   const origin=overlay!.querySelector<HTMLElement>('.bridge-origin')!
+  const widerView=overlay!.querySelector<HTMLElement>('.wider-view')!
   gsap.set(origin,{autoAlpha:0})
+  gsap.set(widerView,{autoAlpha:1,y:0})
   // Back from Build 5 restores the completed office view.
   if(previous === segmentationBuild || (instant && monitorView === 'office')){
+    gsap.set(widerView,{autoAlpha:0})
     Object.assign(motion,dryRescue,{reduced:instant})
     gsap.set(monitorCopy,{opacity:1,y:0})
     Object.assign(pose, officeFrame)
@@ -232,6 +240,7 @@ export function addRescueSequence({
       return
     }
     setPhase('bridge-zoom')
+    timeline.to(widerView,{autoAlpha:0,duration:.45,ease:'sine.out'},0)
     timeline.to(pose,{...bridgeFrame,duration:2.05,ease:'sine.inOut'},0)
     // The live overhead camera now matches the monitor's image. Hold the
     // same composition on both sides of the change of coordinate systems.
@@ -244,6 +253,7 @@ export function addRescueSequence({
     timeline.to(motion,{cursor:1,duration:.5,ease:'sine.out'},4.42)
     timeline.call(setPhase,['review'],4.94)
     timeline.fromTo(monitorCopy,{opacity:0,y:12},{opacity:1,y:0,duration:.72},5.12)
+    timeline.duration(4.84)
     return
   }
   Object.assign(motion,callingForHelp,{seconds:motion.seconds,climb:1})
@@ -259,6 +269,7 @@ export function addRescueSequence({
   timeline.to(motion,{help:0,duration:.38},0)
   timeline.to(motion,{rain:0,duration:1.65},.62)
   timeline.fromTo(origin,{autoAlpha:1},{autoAlpha:0,duration:.48},0)
+  timeline.fromTo(widerView,{autoAlpha:0,y:14},{autoAlpha:1,y:0,duration:.46,ease:'power2.out'},.5)
   // The cloud layer fully covers the change of scale at the midpoint.
   timeline.to(motion, { flythrough: 1, duration: 2.8, ease: 'none' }, orbitAt - 1.4)
   timeline.call(() => {
@@ -288,4 +299,6 @@ export function addRescueSequence({
   },[],enterAt)
   timeline.to(pose,{...cityFrame,duration:2.4,ease:'power1.out'},enterAt)
   timeline.call(setPhase,['city'],enterAt+2.4)
+  // Retime the complete flight so the scan and both cloud passes stay aligned.
+  timeline.duration(11.4)
 }

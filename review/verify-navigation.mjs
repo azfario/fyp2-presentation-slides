@@ -87,6 +87,9 @@ try {
   }
   await forward()
   await expect(3,5,'training-zoom',true)
+  await finish(3,5,'model-objective',true)
+  assert.ok(await page.locator('.model-objective h1').isVisible())
+  await forward()
   await finish(3,5,'comparison',true)
   assert.equal(await page.locator('.model-row article:visible').count(),4)
   for(let i=1;i<=4;i++){
@@ -103,23 +106,17 @@ try {
   assert.ok(await page.locator('.next').isEnabled())
   assert.deepEqual(await page.locator('.parameter-layout dd').allTextContents(),['1,384,433','1,401,250','+16,817'])
   assert.equal(await page.locator('.cost-gauge strong').innerText(),'1.21%')
-  for(const [i,phase] of ['validation','hand-test','bolivia-test','improvements'].entries()){
+  for(const [i,phase] of ['validation','hand-test','bolivia-test','improvements','performance-objective'].entries()){
     if(i%2)await next()
     else await forward()
     await finish(4,1,phase,i%2===0)
   }
-  for(const phase of ['structure','runtime','savings']){
+  for(const phase of ['structure','runtime','savings','efficiency-objective']){
     await next()
     await finish(4,2,phase)
   }
-  for(const phase of ['iou-parameters','iou-operations','iou-memory','iou-latency']){
-    await next()
-    await finish(4,3,phase)
-  }
-  for(const phase of ['bolivia-rgb','bolivia-truth','bolivia-models','narrow-channel','shoreline']){
-    await next()
-    await finish(4,4,phase)
-  }
+  await next()
+  await finish(4,3,'segmentation-demo')
   for(const phase of ['improved-architecture','conclusion','future-work']){
     await next()
     await finish(5,1,phase)
@@ -128,13 +125,11 @@ try {
   await forward()
   await expect(5,1,'future-work')
   await prev()
-  await expect(4,4,'shoreline')
+  await expect(4,3,'segmentation-demo')
   await prev()
-  await expect(4,3,'iou-latency')
+  await expect(4,2,'efficiency-objective')
   await prev()
-  await expect(4,2,'savings')
-  await prev()
-  await expect(4,1,'improvements')
+  await expect(4,1,'performance-objective')
   await prev()
   await expect(3,6,'parameters')
   assert.equal(await page.locator('.cost-gauge strong').innerText(),'1.21%')
@@ -147,6 +142,8 @@ try {
   await finish(3,5,'model-4')
   await prev()
   await expect(3,4,'training')
+  await next()
+  await finish(3,5,'model-objective')
   await next()
   await finish(3,5,'comparison')
   await next()

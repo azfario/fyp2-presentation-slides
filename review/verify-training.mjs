@@ -30,7 +30,7 @@ for(const mode of record?['3d']:['3d','reduced','static']){
       return route.abort()
     })
     const state=async(phase,busy=false)=>{
-      const build=phase==='fused'?3:phase==='comparison'||phase==='training-zoom'?5:4
+      const build=phase==='fused'?3:phase==='model-objective'||phase==='training-zoom'?5:4
       assert.deepEqual(await main.evaluate(m=>[m.dataset.slide,m.dataset.build,m.dataset.phase,m.dataset.busy]),
         ['3',String(build),phase,String(busy)])
       assert.equal(await page.locator('.progress-track i').count(),6)
@@ -87,7 +87,7 @@ for(const mode of record?['3d']:['3d','reduced','static']){
         for(let frame=0;frame<999;frame++){
           if([30,276,477,636,876].includes(frame))await next()
           await page.clock.fastForward(frame%3===2?34:33)
-          if(frame===988)await state('comparison')
+          if(frame===988)await state('model-objective')
           const buf=await page.screenshot({type:'jpeg',quality:95})
           if(!video.stdin.write(buf))await once(video.stdin,'drain')
           const i=[256,457,617,858].indexOf(frame)
@@ -141,7 +141,7 @@ for(const mode of record?['3d']:['3d','reduced','static']){
       assert.ok(Math.abs(target.x+target.width/2-960)<6 && Math.abs(target.y+target.height/2-540)<6)
       await tick(2550)
     }
-    await state('comparison')
+    await state('model-objective')
     await key('ArrowLeft')
     await check(3)
     await key('ArrowLeft')

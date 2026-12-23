@@ -3,21 +3,24 @@ import type { CSSProperties, RefObject } from 'react'
 import { asset } from './Globe'
 import type { Frame } from './World'
 import { closeModel, models } from './ModelOverlay'
-import { rows } from './Performance'
+import { rows } from './scores'
 import { results } from './Efficiency'
 import { parameterIncrease } from './Contribution'
-import { Qualitative, animateQualitative, qualitativeStops } from './Qualitative'
+import { SegmentationDemo } from './SegmentationDemo'
 import './conclusion.css'
 
 const improved = 3
 const model = models[improved]
+const summaryLabels:[number,number,string][]=[
+  [-1.65,-1.33,'Quarter-resolution detail'],[.03,-.45,'Feature fusion'],
+  [2.4,1.08,'Classifier'],[2.4,-1.66,'Detail decoder'],[4.04,.98,'Add scores']
+]
 const scores = rows[improved].scores
 const benchmark = results[improved]
-const lastComparison = qualitativeStops.length - 1
 
 export const conclusionStops = [
   {phase:'improved-architecture', title:'Improved Fast-SCNN',
-    note:'The shoreline example shows why fine detail matters. Our main contribution is the highlighted branch. It takes features at a quarter of the original image resolution and adds a correction to the original prediction before the model decides which pixels are water.'},
+    note:'Our main contribution is the highlighted branch. It takes features at a quarter of the original image resolution and adds a correction to the original prediction before the model decides which pixels are water.'},
   {phase:'conclusion', title:'Conclusion',
     note:'Improved Fast-SCNN reached 80.79% validation IoU and 77.29% Hand Test IoU, the highest means among the four models on those splits. The decoder added 16,817 parameters, a 1.21% increase over Original Fast-SCNN. On the RTX 3060, peak GPU tensor memory was 17.79 MB and throughput was 94.17 frames per second. This measures inference on that GPU.'},
   {phase:'future-work', title:'Future Work',
@@ -94,15 +97,15 @@ function SummaryCard({index,future}:{index:number;future:boolean}){
   </article>
 }
 
-export function Conclusion({step,overlayRef,fromShoreline,staticMode}:{
-  step:number;overlayRef:RefObject<HTMLElement|null>;fromShoreline?:boolean;staticMode:boolean
+export function Conclusion({step,overlayRef,fromDemo,staticMode}:{
+  step:number;overlayRef:RefObject<HTMLElement|null>;fromDemo?:boolean;staticMode:boolean
 }){
   return <section ref={overlayRef} className="conclusion-scene" aria-label="Conclusion and Future Work">
     <div className="conclusion-projection">
       {staticMode && <div className="conclusion-still" style={{backgroundImage:'url('+asset('improved-model.png')+')'}}/>}
       <div className="decoder-glow" aria-hidden="true"/>
       <div className="network-labels">
-        {model.labels.map(([x,y,label])=><span key={label} className={label==='Detail decoder'?'decoder-name':''}
+        {summaryLabels.map(([x,y,label])=><span key={label} className={label==='Detail decoder'?'decoder-name':''}
           style={{left:(50+6.25*x)+'%',top:(50+(.12-y)*100/9)+'%'}}>{label}</span>)}
       </div>
     </div>
@@ -114,20 +117,17 @@ export function Conclusion({step,overlayRef,fromShoreline,staticMode}:{
     {step<2 && <p className="decoder-takeaway">The decoder uses <b>quarter-resolution features</b> to refine the water mask.</p>}
     {step>0 && cards.map((card,index)=><SummaryCard key={card.title} index={index} future={step===2}/>)}
     {step>0 && <p className="conclusion-source">FYP2 report, Tables 4.1, 4.4 and 4.5</p>}
-    {fromShoreline && <div className="shoreline-origin" aria-hidden="true"><Qualitative step={lastComparison}/></div>}
+    {fromDemo && <div className="demo-origin" aria-hidden="true"><SegmentationDemo/></div>}
   </section>
 }
 
 // Keep the labels and the glow aligned with the Three.js projection as the
 // camera moves back. The static fallback uses the same model framing.
-const views = [{scale:1,lift:0},{scale:.555,lift:.081},{scale:.34,lift:.235}]
+const views = [{scale:1,lift:0},{scale:.47,lift:.081},{scale:.34,lift:.235}]
 export function animateConclusion(tl:gsap.core.Timeline,root:HTMLElement,step:number,pose:Frame,wide:Frame){
   const find=gsap.utils.selector(root)
-  const origin=root.querySelector<HTMLElement>('.shoreline-origin')
+  const origin=root.querySelector<HTMLElement>('.demo-origin')
   if(origin){
-    const still=gsap.timeline({paused:true})
-    animateQualitative(still,origin,lastComparison)
-    still.totalProgress(1,false).kill()
     tl.to(origin,{autoAlpha:0,scale:1.045,duration:.78,ease:'sine.inOut'},.08)
       .set(origin,{display:'none'},.87)
   }

@@ -1,3 +1,4 @@
+import { FulfilledObjective, animateObjective } from './FulfilledObjective'
 import type { CSSProperties, RefObject } from 'react'
 import type gsap from 'gsap'
 import { models } from './ModelOverlay'
@@ -30,6 +31,8 @@ export const efficiencyStops = [
     note:'The timers show how long each model takes per image. DeepLabV3+ with MobileNetV2 is fastest at 9.236 milliseconds per image and 108.277 frames per second. It also uses the most GPU memory. Original Fast-SCNN uses the least at 13.806 MB. Improved Fast-SCNN has the longest latency at 10.621 milliseconds.' },
   { phase:'savings', title:'Improved Fast-SCNN',
     note:'Compared with DeepLabV3+, Improved Fast-SCNN uses 68.1% fewer parameters and 67.0% less peak GPU memory. Compared with BiSeNetV2 it needs 90.2% fewer floating-point operations. The savings come with a speed trade-off. Improved Fast-SCNN has the lowest throughput of these four models.' },
+  { phase:'efficiency-objective', title:'Objective 03 fulfilled',
+    note:'We compared latency, throughput and peak GPU memory on the same hardware. Press Next to see the Improved Fast-SCNN demonstration on India_900498.' },
 ]
 
 function Reading({value}: {value:number}) {
@@ -114,6 +117,10 @@ function Metrics({runtime}: {runtime:boolean}) {
 export function Efficiency({step,overlayRef,rotate}: {
   step:number; overlayRef?:RefObject<HTMLElement|null>; rotate?:boolean
 }) {
+  if(step===efficiencyStops.length-1) return <section ref={overlayRef} aria-live="polite">
+    <FulfilledObjective number={3}/>
+    {overlayRef && <div className="objective-previous" aria-hidden="true"><Efficiency step={step-1}/></div>}
+  </section>
   return <section ref={overlayRef} className="efficiency" aria-label="Computational Efficiency Results">
     <div className="turn-stage">
       {rotate && <div className="turn-face outgoing" aria-hidden="true">
@@ -146,6 +153,7 @@ export function Efficiency({step,overlayRef,rotate}: {
 }
 
 export function animateEfficiency(tl:gsap.core.Timeline, root:HTMLElement, step:number) {
+  if(step===efficiencyStops.length-1) return animateObjective(tl,root)
   const select = (selector:string) => root.querySelectorAll<HTMLElement>(selector)
   const outgoing = root.querySelector('.outgoing')
   if (outgoing) {

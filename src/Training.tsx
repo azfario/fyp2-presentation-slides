@@ -12,7 +12,7 @@ const file=(name:string)=>asset('training/'+name)
 const fmt=(n:number)=>n.toLocaleString('en-US')
 const peak=Math.max(...curve)
 const best=curve.indexOf(peak)
-const stages=['Sentinel-1 + Sentinel-2','Data preprocessing','Data augmentation','Weakly labelled pretraining','Hand-labelled fine-tuning','Model evaluation']
+const stages=['Sentinel-1 + Sentinel-2','Data preprocessing','Data augmentation','Weakly labelled pretraining','Hand-labelled fine-tuning','Model Development']
 const splits=['Weakly labelled training','Hand-labelled training','Validation','Hand Test']
 const transforms=['256 × 256 crop','Horizontal flip','Vertical flip','90° rotation']
 export const trainingStops=[

@@ -251,6 +251,14 @@ button:focus-visible { outline: 2px solid #72f6da; outline-offset: 4px; }
 .copy-rescue .copy h1 {font-size:5.14cqw;letter-spacing:-.058em;line-height:1.04;text-wrap:nowrap}
 .copy-rescue .copy h1 em {font:inherit;letter-spacing:inherit;color:#74f4e1;display:inline}
 .bridge-origin {visibility:hidden}
+.wider-view {
+  position:absolute;top:8%;left:50%;translate:-50% 0;visibility:hidden;
+  padding:1.12cqw 1.85cqw;border:1px solid #abe6ff52;border-radius:.8cqw;
+  background:#041527e8;box-shadow:0 .55cqw 2cqw #0004;
+  color:#f7fbff;font-size:2.27cqw;line-height:1.22;letter-spacing:-.036em;
+  font-weight:680;white-space:nowrap;pointer-events:none;
+}
+.wider-view strong {font-weight:inherit;color:#74f4e1}
 .scene-6 .screen { background:#020919; }
 .scene-6[data-phase="pullback"] .screen { background:#bccfd4; }
 .scene-6 .shade {

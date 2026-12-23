@@ -166,8 +166,8 @@ export function Dataset({motion,paused}:{motion:RescueMotion;paused:boolean}){
     const out=smooth(t,4.25,5.62)
     // The 16 × 9 world plane matches the panel centres in Methodology.
     const z=motion.datasetZoom
-    globe.current.scale.setScalar(mix(.267,mix(1.185,1,turn),z)*(1-.999*out))
-    globe.current.position.set(mix(-5.92,mix(3.44,0,turn),z),mix(.54,.14*(1-turn),z)+.48*Math.sin(z*Math.PI),0)
+    globe.current.scale.setScalar(mix(.169,mix(1.185,1,turn),z)*(1-.999*out))
+    globe.current.position.set(mix(-6.20,mix(3.44,0,turn),z),mix(1.67,.14*(1-turn),z)+.48*Math.sin(z*Math.PI),0)
     orbit.current.visible=t<5.62
   },-.5)
   return <>

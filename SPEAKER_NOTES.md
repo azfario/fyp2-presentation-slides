@@ -35,7 +35,7 @@ The brief’s 1,111,882 remains provisional. The intended coverage is nine North
 | 1 · Journey into Sarawak | “Let’s take a closer look at Sarawak. In this illustration, a bridge connects the two sides of town. Watch the people walking along the streets on either side.” Hold here so the audience can pick out the bridge and the roads. Press Next to start the storm. |
 | 2 · When a flood hits… | As the rain starts, say “When a flood hits…” Pause and follow the residents as they run towards the bridge. “Look at the roads they just used. The water has cut them off.” Hold the wide shot until you press Next. |
 | 3 · Every second matters. | Let the camera move in. Say “Every second matters.” Pause on the waving residents and the “Help!” bubble. “We can see these eight people. How many other communities are cut off?” Press Next to pull back. |
-| 4 · Satellite view | “To understand the scale of the flood, we need a wider view.” Follow the camera from the bridge into orbit. Let the satellite scan Sarawak. Hold above the flooded town and point to the river and the submerged roads. An early Next finishes the move to the overhead view. Press Next again to move into the monitoring centre. |
+| 4 · Satellite view | “To understand the flood, we need a wider view.” Follow the camera from the bridge into orbit. Let the satellite scan Sarawak. Hold above the flooded town and point to the river and the submerged roads. An early Next finishes the move to the overhead view. Press Next again to move into the monitoring centre. |
 | 4 · Manual flood monitoring | As the monitor frame appears, say “The analysts see the same bridge. They compare this image with an earlier one to find where water has spread. Checking each street and neighbourhood takes time.” Press Next to show how the network processes the image. |
 | 5 · Automated Flood Segmentation | “What if we could mark water automatically? The network first picks up details such as edges and textures. Deeper layers use the surrounding area to tell water from land.” Wait for the cyan mask to settle over the image. “That can help teams cover large areas faster and apply the same criteria across images.” As the network grows, say “A larger model can require more computation and memory. On a small computer, producing a prediction can take longer. That can limit where we can deploy it.” Press Next to introduce the research question. |
 
@@ -66,7 +66,7 @@ The slide uses “frames per second” for FPS. The wording above follows the re
 
 ### Build 2 · Research Methodology
 
-[Open the diagram](http://127.0.0.1:4386/?slide=3&build=2). The five stages follow Figure 3.1 in the FYP2 report. The upper-left label tracks the current stage. Data Preparation covers the dataset and fusion. Data Preprocessing covers standardisation, augmentation and splitting. Model Development begins with training. Slide 4 starts with Model Evaluation and moves to Comparative Analysis for the trade-off and prediction comparisons.
+[Open the diagram](http://127.0.0.1:4386/?slide=3&build=2). The five stages follow Figure 3.1 in the FYP2 report. The five columns cover the 15-channel input, preprocessing and splits, four model architectures, evaluation metrics and comparative analysis. The upper-left label stays on Data Preparation through Build 4. Model Development starts with Objective 01. Slide 4 combines Model Evaluation and Comparative Analysis for both results dashboards, then shows the segmentation demonstration.
 
 ### Build 3 · Dataset and satellite imagery
 
@@ -87,19 +87,22 @@ The illustrated satellite paths show co-located observations. They do not recons
 
 ### Build 5 · The Four Lightweight Deep Learning Models
 
-From the training pipeline, press Next to zoom through Model evaluation into the lab. The model platforms show how information moves from that input on the left to a water map on the right. Each diagram stays on screen until you advance.
+From the training pipeline, press Next to zoom into Model Development. The screen holds on **Objective 01 fulfilled** until you advance.
+
+> To develop and improve lightweight deep neural network models for flood segmentation using satellite imagery.
 
 | Stop | Presenter cue |
 | --- | --- |
-| 1 · All four models | “All four models receive the same fifteen channels. How well does each one map water, and what does it cost to run?” Press Next for the first model. |
-| 2 · Original Fast-SCNN | “Our baseline shrinks the image to one eighth of its width and height early on. Follow the lower path. It carries local detail directly to the fusion stage, where it meets the wider context from the upper path.” |
-| 3 · BiSeNetV2 | “This model splits the work from the start. One branch keeps fine detail, such as riverbanks. The other interprets the wider scene. Each branch helps guide what the model keeps from the other.” |
-| 4 · DeepLabV3+ (MobileNetV2) | “MobileNetV2 extracts features. The five parallel paths examine the scene at different scales. The decoder then combines this information with early spatial detail to locate water boundaries.” |
-| 5 · Improved Fast-SCNN | “We keep the baseline prediction. Our extra decoder takes detail at one quarter of the input width and height and combines it with the fused features. It learns a correction. At the plus sign, we add that correction to the baseline scores before classifying pixels.” |
+| 1 · Objective 01 fulfilled | “We developed four lightweight models for flood mapping and improved Fast-SCNN with a decoder that recovers fine detail.” Press Next to zoom through the highlighted words and reveal the four models. |
+| 2 · All four models | “All four models receive the same fifteen channels. How well does each one map water, and what does it cost to run?” Press Next for the first model. |
+| 3 · Original Fast-SCNN | “The first stage reduces the width and height to one eighth. Follow the upper arrow. It carries local detail past the global feature extractor to the fusion module. The classifier uses both detail and context to predict water.” |
+| 4 · BiSeNetV2 | “The top branch follows edges such as riverbanks. The bottom branch looks at the wider scene. The BGA layer lets each branch guide the other before the classifier predicts water.” |
+| 5 · DeepLabV3+ (MobileNetV2) | “MobileNetV2 extracts features. The five parallel paths examine the scene at different scales. The projection combines them. The decoder also receives early detail along the upper path to help locate water boundaries.” |
+| 6 · Improved Fast-SCNN | “Follow the lower arrow from the first stage. Our decoder takes features at one quarter of the input width and height and combines them with the fused features. It learns a correction. At the plus sign, we add that correction to the classifier’s scores before deciding which pixels are water.” |
 
 Hold on Improved Fast-SCNN. Press Next once. As all four models come into view, say “Let’s go back to the original Fast-SCNN and see where it can lose detail.” The camera moves to the blue model on the left and then zooms in on Downsampling. As the stack fills the screen, say “This is where the network reduces the size of the image.” The close-up fades directly into the detailed layers. Back from any model returns to the completed training pipeline.
 
-The river tiles illustrate the task. The stacks represent processing stages. The number of plates and the speed of the pulses carry no quantitative meaning.
+The input tile shows a Sentinel-2 colour view of Bolivia 1 to represent the 15-channel input. Each flood mask shows that model’s prediction from FYP2 Figure 4.4, seed 42. The colours identify models. The stacks and pulses illustrate the processing stages and data flow. They do not measure channel counts or inference speed.
 
 ### Build 6 · Research contribution — Improved Fast-SCNN
 
@@ -132,6 +135,7 @@ The camera move and the downsampling explanation share the first stop. Pressing 
 | 2 · Hand Test | “On the hand-labelled test set, Improved Fast-SCNN also led with 77.29%. The original model scored 72.63%. This is where the extra decoder made the largest difference.” |
 | 3 · Bolivia Test | “The ranking changes in Bolivia. DeepLabV3+ scored 77.08%, followed by Improved Fast-SCNN at 76.85%. The gap was just 0.23 percentage points.” |
 | 4 · Improvements | Point to the last and first rows. “Compared with Original Fast-SCNN, the improved version gained 3.96 percentage points on validation, 4.66 on the Hand Test and 3.84 on the Bolivia Test. It beat the original on all three splits and had the highest mean on two.” |
+| 5 · Objective 02 fulfilled | “We evaluated segmentation performance across all three splits. The largest gain was 4.66 percentage points on the Hand Test.” Pause here. Press Next for the hardware benchmarks. |
 
 ### Reference for questions
 
@@ -148,15 +152,16 @@ For each card, subtract the original model’s score from the improved model’s
 
 ## Build 2 · Computational Efficiency Results
 
-[Start at the three IoU improvements](http://127.0.0.1:4386/?slide=4&build=1&view=improvements). “We improved the overlap between the predicted and labelled water. What did that cost in computing resources?”
+[From the IoU improvements, press Next for Objective 02](http://127.0.0.1:4386/?slide=4&build=1&view=improvements). “We improved the overlap between the predicted and labelled water. What did that cost in computing resources?”
 
 | Click | Speaker cue |
 | --- | --- |
 | 1 · Model size and computation | “We tested each model separately on the same RTX 3060. The taller the block, the more parameters the model has. Original Fast-SCNN has the fewest parameters, requires the fewest operations and has the smallest weights file. Improved Fast-SCNN comes second on all three.” |
 | 2 · Speed and memory | “DeepLabV3+ processes an image in 9.236 milliseconds on average and reaches 108.277 frames per second. It also uses the most GPU memory. The two Fast-SCNN models use the least memory. Our improved version takes the longest per image at 10.621 milliseconds.” |
 | 3 · Improved Fast-SCNN | “Compared with DeepLabV3+, our model uses 68.1% fewer parameters and 67.0% less peak GPU memory. For operations, we compare against BiSeNetV2. Our model needs 90.2% fewer floating-point operations. These savings matter when memory is limited, although they didn’t make our model faster on this GPU.” |
+| 4 · Objective 03 fulfilled | “We measured how quickly each model runs and how much GPU memory it needs. The improved model saves memory but runs more slowly.” Pause here. Press Next for the segmentation demonstration. |
 
-Hold on the three cards. An early Next finishes just the active reveal. Back restores the completed Build 1 dashboard.
+Back restores Objective 02. An early Next finishes just the active reveal.
 
 ### Benchmark reference
 
@@ -175,59 +180,23 @@ For each saving, divide the difference by the comparison model’s value and rou
 - Peak GPU memory compared with DeepLabV3+ is (53.887 − 17.790) ÷ 53.887 × 100 = **67.0% lower**.
 - Floating-point operations compared with BiSeNetV2 are (6.350 − 0.623) ÷ 6.350 × 100 = **90.2% fewer**.
 
-## Build 3 · Segmentation Performance vs Computational Efficiency
+## Build 3 · Improved Fast-SCNN Segmentation Demonstration
 
-[Start at the three savings cards](http://127.0.0.1:4386/?slide=4&build=2&view=savings). “What do those savings mean for the quality of the flood map? Each dot is a model. Higher means the model’s prediction overlaps more closely with the labelled water. Farther left means the model uses fewer resources or takes less time.”
+[Open the demonstration](http://127.0.0.1:4386/?slide=4&build=3). This is a captured result for India_900498. Press Next once from Objective 03 to reveal it.
 
-### Four presenter clicks
+“On the left is the hand-labelled water mask. On the right is the prediction. White marks water, black marks background and grey marks excluded pixels. Follow the main river, then compare its narrower branches. On this tile, the water IoU was 91.54%.”
 
-1. **Model parameters.** “Look at the blue and amber dots. The two Fast-SCNN models have almost the same number of parameters. Adding 16,817 parameters, or 1.21%, raised Hand Test IoU from 72.63% to 77.29%. That’s a gain of 4.66 percentage points.”
-2. **Computation.** “Watch the amber point as the scale changes. Its height stays fixed because we’re using the same Hand Test score. Improved Fast-SCNN requires 0.623 billion floating-point operations per image. That’s 90.2% fewer than BiSeNetV2, and it scores higher on the Hand Test.”
-3. **Peak GPU memory.** “Improved Fast-SCNN uses 17.790 MB, compared with 53.887 MB for DeepLabV3+. That saves 67.0%. The original Fast-SCNN uses even less memory. The improved model uses an extra 3.984 MB to achieve that 4.66-point gain over the original.”
-4. **Inference latency.** “The amber point moves to the right. Improved Fast-SCNN takes 10.621 milliseconds per image, the longest time in this test. DeepLabV3+ was fastest at 9.236 milliseconds. Improved Fast-SCNN gives us the best Hand Test score with the second-lowest memory use, but there’s a cost in speed.”
+The screenshot reports 55.4 ms for inference, 259.5 ms for processing and 18.05 MB of memory used. These values describe one app run. Use Builds 1 and 2 for the experimental averages and hardware comparisons.
 
-Point to the results beside the plot. “Improved Fast-SCNN also had the highest validation IoU at 80.79%. On the Bolivia Test it reached 76.85%, just 0.23 percentage points behind DeepLabV3+.”
-
-### Reading the results
-
-FYP2 report, Tables 4.1, 4.4 and 4.5. The four plots pair the reported means from Builds 1 and 2. The vertical scale follows Figure 4.1, from 70% to 85%. The horizontal scale changes with each plot. Latency runs from 9 to 11 milliseconds per image on the tested RTX 3060. Compare values within each plot. Movement between plots shows a change of measure.
-
-The 1.21% increase uses the exact counts from Slide 3, 1,384,433 and 1,401,250. The displayed totals in millions are rounded. The Bolivia difference compares observed means and does not establish statistical significance.
-
-Hold on latency. Press Back to return to Build 2’s savings cards. An early Next finishes only the current animation.
-
-## Build 4 · Qualitative Comparison of Predictions
-
-[Start on the completed latency plot](http://127.0.0.1:4386/?slide=4&build=3&view=latency). “The scores tell us how well the models performed overall. Let’s look at where they found the water and where they missed it.”
-
-### Five presenter clicks
-
-1. **Satellite images.** “These two scenes come from the Bolivia Test set. Look at the winding channel on the right of Bolivia 11. Bolivia 1 is much darker, so we’ve brightened this image for display.” The audience sees Sentinel-2 RGB. The models received the fused 15-channel input.
-2. **Ground truth.** “White marks water in the reference mask. Black indicates land. Grey areas have no valid label, so we leave them out of the comparison.”
-3. **Predictions.** “Follow one row at a time. The first two columns show the scene and its reference mask. The next four show what each model predicted for that exact area.” Allow all four models to appear before advancing.
-4. **Narrow river channel.** “Green outlines show correctly detected water. Red shows what the model missed. Orange shows where a model marked land as water. In this bend, Improved Fast-SCNN finds 552 of the 800 labelled water pixels. The original finds 142. The improved model still leaves gaps and sometimes extends beyond the river.”
-5. **Irregular shoreline.** “Look at the orange edges on BiSeNetV2. It extends past the labelled shore. Original Fast-SCNN misses part of the water. The improved version reduces the missed area, though it still misses some of the edge.”
-
-Hold on the irregular shoreline. Back restores the completed latency plot. An early Next finishes the active reveal, including all four model columns on click 3.
-
-### Evidence for questions
-
-FYP2 report, section 4.6, Figure 4.4. These are seed 42 examples from Bolivia 11 (379434) and Bolivia 1 (129334). Each close-up has complete ground truth. These counts apply only to the displayed crops. Use the full Bolivia Test means in Build 1 for overall rankings.
-
-Each cell gives **correctly detected water / missed water / land incorrectly marked as water**, in pixels.
-
-| Crop | Original Fast-SCNN | BiSeNetV2 | DeepLabV3+ | Improved Fast-SCNN |
-| --- | ---: | ---: | ---: | ---: |
-| Channel | 142 / 658 / 65 | 409 / 391 / 425 | 616 / 184 / 490 | 552 / 248 / 282 |
-| Shoreline | 1,275 / 904 / 42 | 1,980 / 199 / 436 | 1,913 / 266 / 194 | 1,701 / 478 / 86 |
+The image stays on screen until Next. Back returns to Objective 03.
 
 # Slide 5 · Conclusion and Future Work
 
 ## Build 1 · Improved Fast-SCNN
 
-[Start from the irregular shoreline](http://127.0.0.1:4386/?slide=4&build=4&view=shoreline). Let each animation settle before advancing.
+[Start from the segmentation demonstration](http://127.0.0.1:4386/?slide=4&build=3). Let each animation settle before advancing.
 
-1. **Point to the amber decoder.** “The gaps along this shoreline show why fine detail matters. We added a branch to Fast-SCNN that uses features at one quarter of the image width and height. It corrects the original scores before the model decides which pixels are water.”
+1. **Point to the amber decoder.** “We added a branch to Fast-SCNN that uses features at one quarter of the image width and height. It corrects the original scores before the model decides which pixels are water.”
 2. **Follow the three cards.** “Improved Fast-SCNN achieved the highest mean IoU among the four models on validation and Hand Test, at 80.79% and 77.29%. The decoder increased the parameter count by just 1.21%, bringing the total to 1.401 million. On our RTX 3060, the model used 17.79 MB of peak GPU tensor memory and processed 94.17 images per second.”
 3. **Pause on future work.** “We want to test different learning rates and loss weights. We also want to vary optical colours and radar noise during training to see whether the model generalises better across regions. Finally, we need to evaluate the full workflow on devices with limited computing power using operational satellite data.”
 
@@ -237,4 +206,4 @@ Each cell gives **correctly detected water / missed water / land incorrectly mar
 - The decoder added 16,817 parameters, from 1,384,433 to 1,401,250. The 1.21% increase uses the original count as the denominator.
 - The benchmark measured a single forward pass at a time on an NVIDIA GeForce RTX 3060 with 32-bit floating point values and one 15-channel, 256 × 256 input per batch. Peak GPU memory refers to tensor allocation. Operational processing also requires data transfer and preparation. Performance on constrained devices remains an open question.
 
-The final view holds. An early Next completes the current reveal. Back returns to the completed shoreline. Space pauses or resumes, R replays the current reveal, and F toggles fullscreen.
+The final view holds. An early Next completes the current reveal. Back returns to the segmentation demonstration. Space pauses or resumes, R replays the current reveal, and F toggles fullscreen.

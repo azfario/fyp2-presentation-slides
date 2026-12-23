@@ -17,7 +17,7 @@ try {
   const back=()=>key('ArrowLeft')
   const state=async(phase,busy=false)=>{
     const actual=await main.evaluate(m=>[m.dataset.phase,m.dataset.busy,m.dataset.build])
-    assert.deepEqual(actual,[phase,String(busy),phase==='savings'?'2':['improvements','improved-architecture'].includes(phase)?'1':phase==='iou-latency'?'3':phase==='shoreline'?'4':phase==='model-4'?'5':'6'])
+    assert.deepEqual(actual,[phase,String(busy),phase==='efficiency-objective'?'2':['performance-objective','improved-architecture'].includes(phase)?'1':phase==='segmentation-demo'?'3':phase==='model-4'?'5':'6'])
   }
   const tick=async ms=>{
     while(ms>0){
@@ -85,13 +85,11 @@ try {
     await key('End')
     await state('improved-architecture',true)
     await back()
-    await state('shoreline')
+    await state('segmentation-demo')
     await back()
-    await state('iou-latency')
+    await state('efficiency-objective')
     await back()
-    await state('savings')
-    await back()
-    await state('improvements')
+    await state('performance-objective')
     await back()
     await state('parameters')
     await back()

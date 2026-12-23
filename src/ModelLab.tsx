@@ -1,7 +1,9 @@
+import { useTexture } from '@react-three/drei'
+import { asset } from './Globe'
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as T from 'three'
-import { models, platformX } from './ModelOverlay'
+import { models, platformX, downsampleX, tileX } from './ModelOverlay'
 import type { RescueMotion } from './Rescue'
 
 // Each stack represents a stage, not a literal channel count. Edge times let
@@ -9,26 +11,34 @@ import type { RescueMotion } from './Rescue'
 type Stage = [x:number, y:number, height:number, layers:number, time:number]
 type Link = [from:number, to:number, viaY?:number]
 type Network = { stages: Stage[], links: Link[] }
+const input=(y=0):Stage=>[-tileX,y,1.28,3,0]
+const output=(y=0):Stage=>[tileX,y,1.25,1,1]
 const networks: Network[] = [
-  { // Downsampling, global extractor and the short path into feature fusion
-    stages:[[-4.57,0,1.24,3,0],[-2.25,0,.97,4,.24],[.25,.83,.68,5,.5],[2.64,0,.97,4,.76],[4.57,0,1.18,1,1]],
-    links:[[0,1],[1,2],[2,3],[1,3,-.74],[3,4]],
+  { // The 1/8 feature map goes to both the global extractor and fusion.
+    stages:[input(),[downsampleX,0,1.06,4,.19],[-1.2,0,.76,4,.39],
+      [1.2,0,1.06,4,.60],[3.6,0,.92,2,.81],output()],
+    links:[[0,1],[1,2],[2,3],[1,3,1.13],[3,4],[4,5]],
   },
-  { // BiSeNetV2 detail and semantic branches
-    stages:[[-4.57,0,1.24,3,0],[-2.28,.73,.91,2,.23],[-.64,.73,.84,3,.4],[.96,.73,.8,3,.56],
-      [-2.28,-.69,.75,3,.23],[-.64,-.69,.58,4,.4],[.96,-.69,.46,5,.56],[2.58,0,.94,3,.77],[4.57,0,1.18,1,1]],
-    links:[[0,1],[1,2],[2,3],[3,7],[0,4],[4,5],[5,6],[6,7],[7,8]],
+  { // Two branches feed bilateral guided aggregation, then the segmentation head.
+    stages:[input(),[-3.37,.72,1,3,.19],[-1.34,.72,.88,3,.36],
+      [-3.37,-.70,.83,3,.19],[-1.34,-.70,.63,4,.36],
+      [1.05,0,1.04,3,.59],[3.53,0,.92,2,.79],output()],
+    links:[[0,1],[0,3],[1,2],[3,4],[2,5],[4,5],[5,6],[6,7]],
   },
-  { // MobileNetV2, five ASPP paths, decoder and low-level skip
-    stages:[[-4.57,-.15,1.24,3,0],[-2.56,-.15,.98,4,.24],
-      ...[.83,.38,-.07,-.52,-.97].map((y,i):Stage=>[0,y,.35,2+i,.5]),
-      [2.65,-.15,.96,4,.76],[4.57,-.15,1.18,1,1]],
-    links:[[0,1],[1,7,1.18],...[2,3,4,5,6].flatMap((id):Link[]=>[[1,id],[id,7]]),[7,8]],
+  { // Five ASPP branches concatenate into the projection. The decoder also
+    // receives low-level features directly from MobileNetV2.
+    stages:[input(-.1),[-3.53,-.1,1.04,4,.17],
+      ...[.78,.34,-.10,-.54,-.98].map((y):Stage=>[-.74,y,.33,2,.39]),
+      [1.38,-.1,.72,3,.60],[3.52,-.1,1.02,4,.79],output(-.1)],
+    links:[[0,1],[1,8,1.42],...[2,3,4,5,6].flatMap((id):Link[]=>[[1,id],[id,7]]),[7,8],[8,9]],
   },
-  { // A5 retains the baseline and adds the resized correction to its scores
-    stages:[[-4.57,0,1.24,3,0],[-2.83,.73,.86,3,.19],[-1.44,-.71,.76,4,.4],
-      [1.22,.73,.86,4,.65],[1.15,-.71,.76,2,.65],[3.16,0,.56,0,.84],[4.57,0,1.18,1,1]],
-    links:[[0,1],[1,2],[1,3],[2,3],[2,4],[3,5],[4,5],[5,6]],
+  { // P2: two taps from learning-to-downsample. The early tap and fused
+    // context feed the decoder. The two full-size score maps are added.
+    stages:[input(.28),[-4.1,.28,.94,2,.12],[-3.36,.28,.73,1,.19],
+      [-1.6,.28,.7,3,.34],[.42,.28,.92,3,.49],[2.40,.28,.79,2,.7],
+      [2.4,-.99,.74,3,.70],[4.04,.28,.56,0,.86],output(.28)],
+    links:[[0,1],[1,2],[2,3],[3,4],[2,4,1.48],[4,5],[5,7],
+      [1,6,-.99],[4,6],[6,7],[7,8]],
   },
 ]
 
@@ -42,33 +52,48 @@ function texture(size:number, draw:(c:CanvasRenderingContext2D)=>void){
   return map
 }
 
-// Stylised river tiles are schematic, never a measured prediction.
-function tile(color:string, kind:'input'|'feature'|'water'){
-  return texture(256,c=>{
-    c.fillStyle='#061829'
-    c.fillRect(0,0,256,256)
-    const n = kind==='feature'?16:64
-    const d = 256/n
-    for(let x=0;x<n;x++) for(let y=0;y<n;y++){
-      const u=x/n,v=y/n
-      const channel=Math.abs(u-.47-.18*Math.sin(7*v)-.08*Math.cos(13*v))
-      const water=channel<.072 || Math.abs(u-.45+v*.82+.05*Math.sin(19*v))<.028 && v<.5
-      const noise=(Math.sin(x*135.88+y*58.4)*8173.79)%1
-      c.fillStyle=kind==='input' ? water?'#72ebff':u+v*.5+noise*.07>.69?'#79b794':'#abc2b3' : color
-      c.globalAlpha=kind==='feature'?.3+.13*noise+.48*Math.exp(-channel*7) : water?1:kind==='water'?.055:.62+.24*noise
-      c.fillRect(d*x,d*y,d-.65,d-.65)
+// Figure 4.4, first column (Bolivia 1). The RGB face represents the
+// fused input. Each mask comes from the corresponding seed 42 prediction.
+export const modelFigure=asset('bolivia/figure-4-4.png')
+function tile(color:string,figure:HTMLImageElement,row:number){
+  return texture(512,c=>{
+    c.drawImage(figure,324,128+524*row,512,512,0,0,512,512)
+    if(!row){
+      // Display-only gamma adjustment for the Bolivia 1 RGB panel.
+      const rgb=c.getImageData(0,0,512,512)
+      for(let i=0;i<rgb.data.length;i+=4)for(let j=i;j<i+3;j++)
+        rgb.data[j]=255*1.12*Math.sqrt(rgb.data[j]/255)
+      c.putImageData(rgb,0,0)
+    }else{
+      c.globalCompositeOperation='multiply'
+      c.fillStyle=color
+      c.fillRect(0,0,512,512)
+      c.globalCompositeOperation='screen'
+      c.fillStyle='#041421'
+      c.fillRect(0,0,512,512)
+      c.globalCompositeOperation='source-over'
     }
-    c.globalAlpha=1
-    c.strokeStyle=color
-    c.lineWidth=9
-    c.strokeRect(0,0,256,256)
-    c.strokeStyle='#eaffff'
-    c.lineWidth=2
-    c.strokeRect(3,3,250,250)
+    c.strokeStyle='#d4f5ff'
+    c.lineWidth=10
+    c.strokeRect(0,0,512,512)
   })
 }
 
-function createMaps(color:string){
+function createMaps(color:string,figure:HTMLImageElement,index:number){
+  const feature=texture(256,c=>{
+    c.fillStyle='#061829'
+    c.fillRect(0,0,256,256)
+    c.fillStyle=color
+    for(let x=0;x<16;x++)for(let y=0;y<16;y++){
+      const channel=Math.abs(x/16-.47-.18*Math.sin(7*y/16)-.08*Math.cos(13*y/16))
+      c.globalAlpha=.3+.13*((Math.sin(x*135.88+y*58.4)*8173.79)%1)+.48*Math.exp(-channel*7)
+      c.fillRect(16*x,16*y,15.35,15.35)
+    }
+    c.globalAlpha=1
+    c.strokeStyle='#c3efff'
+    c.lineWidth=6
+    c.strokeRect(0,0,256,256)
+  })
   const glow=texture(128,c=>{
     const gradient=c.createRadialGradient(64,64,0,64,64,64)
     gradient.addColorStop(0,'#ffffff')
@@ -100,7 +125,7 @@ function createMaps(color:string){
       }
     }
   })
-  return {glow,dial,feature:tile(color,'feature'),input:tile(color,'input'),water:tile(color,'water')}
+  return {glow,dial,feature,input:tile(color,figure,0),water:tile(color,figure,index+2)}
 }
 type Maps=ReturnType<typeof createMaps>
 
@@ -115,11 +140,12 @@ function Stack({stage,map,color,motion}:{stage:Stage;map:T.Texture;color:string;
   const face=useRef<T.MeshBasicMaterial>(null!)
   useFrame(()=>{
     if(!face.current)return
-    const phase=(signalTime(motion)-stage[4]) * 4 * Math.PI
-    const light=1+.85*Math.pow(.5+.5*Math.cos(phase),8)
+    const phase=(signalTime(motion)-stage[4]) * 2 * Math.PI
+    const light=image?1:1+.85*Math.pow(.5+.5*Math.cos(phase),8)
     face.current.color.setScalar(light)
   })
   const [x,y,h,count]=stage
+  const image=Math.abs(x)===tileX
   if(!count) return <group position={[x,y,.12]}>
     <mesh><circleGeometry args={[.283,48]}/><meshBasicMaterial color="#172135"/></mesh>
     <mesh><ringGeometry args={[.263,.29,48]}/><meshBasicMaterial color={color}/></mesh>
@@ -127,10 +153,10 @@ function Stack({stage,map,color,motion}:{stage:Stage;map:T.Texture;color:string;
       <planeGeometry args={[.31,.05]}/><meshBasicMaterial color="#fff8dd"/>
     </mesh>)}
   </group>
-  return <group position={[x,y,.09]}>
+  return <group position={[x,y,image?.01:.10]}>
     {Array.from({length:count},(_,i)=>{
       const offset=i-(count-1)/2
-      return <mesh key={i} position={[offset*.154,-offset*.015,offset*.046]} rotation={[-.18,-.83,0]}>
+      return <mesh key={i} position={[offset*(image?.202:.154),-offset*.015,offset*(image?.115:.046)]} rotation={image?[-.08,-.44*Math.sign(x),0]:[-.18,-.83,0]}>
         <boxGeometry args={[h*.93,h,.036]}/>
         <meshBasicMaterial ref={i===count-1?face:undefined} map={map} color={i===count-1?'#ffffff':'#bad7ed'}/>
       </mesh>
@@ -143,9 +169,11 @@ const signalTime=(motion:RescueMotion)=>motion.seconds*.29+1.14
 function Signal({edge,stages,motion,color,map}:{edge:Link;stages:Stage[];motion:RescueMotion;color:string;map:T.Texture}){
   const bead=useRef<T.Group>(null!)
   const [from,to,via]=edge
-  const [x,y,,,start]=stages[from], [tx,ty,,,end]=stages[to]
+  const [sx,y,,,start]=stages[from], [ex,ty,,,end]=stages[to]
+  const x=from===0?sx+.64:sx
+  const tx=to===stages.length-1?ex-.59:ex
   const path=useMemo(()=>{
-    const p=(a:number,b:number)=>new T.Vector3(a,b,0)
+    const p=(a:number,b:number)=>new T.Vector3(a,b,-.20)
     const dx=(tx-x)*.42
     if(via!==undefined){
       const curve=new T.CurvePath<T.Vector3>()
@@ -156,14 +184,22 @@ function Signal({edge,stages,motion,color,map}:{edge:Link;stages:Stage[];motion:
     }
     return new T.CubicBezierCurve3(p(x,y),p(x+dx,y),p(tx-dx,ty),p(tx,ty))
   },[x,y,tx,ty,via])
+  const arrow=useMemo(()=>{
+    const fraction=from===0?.36:to===stages.length-1?.68:.5
+    return {position:path.getPointAt(fraction),rotation:new T.Quaternion().setFromUnitVectors(
+      new T.Vector3(0,1,0),path.getTangentAt(fraction))}
+  },[path,from,to,stages])
   useFrame(()=>{
-    const t=(signalTime(motion)-start) % .5
+    const t=(signalTime(motion)-start) % 1
     bead.current.visible=t<=end-start
     if(bead.current.visible)path.getPointAt(t/(end-start),bead.current.position)
   })
   return <>
     <mesh><tubeGeometry args={[path,38,.016,6,false]}/><meshBasicMaterial color={color}/></mesh>
     <mesh><tubeGeometry args={[path,38,.05,6,false]}/><meshBasicMaterial transparent opacity={.12} color={color} depthWrite={false}/></mesh>
+    {tx-x>1 && <mesh position={arrow.position} quaternion={arrow.rotation}>
+      <coneGeometry args={[.068,.165,12]}/><meshBasicMaterial color={color}/>
+    </mesh>}
     <group ref={bead}>
       <mesh><sphereGeometry args={[.063,10,8]}/><meshBasicMaterial color="#ffffff"/></mesh>
       <Glow map={map} color={color} w={.53} h={.53} opacity={1}/>
@@ -198,7 +234,8 @@ function Platform({index,motion}:{index:number;motion:RescueMotion}){
   const beam=useMemo(()=>({tint:{value:new T.Color(models[index].color)},alpha:{value:1}}),[index])
   const {color}=models[index]
   const {stages,links}=networks[index]
-  const maps=useMemo(()=>createMaps(color),[color])
+  const figure=useTexture(modelFigure)
+  const maps=useMemo(()=>createMaps(color,figure.image as HTMLImageElement,index),[color,figure,index])
   useEffect(()=>()=>Object.values(maps).forEach(map=>map.dispose()),[maps])
   useFrame(()=>{
     const {modelMix:t,modelStep:to,modelFrom:from,seconds}=motion
@@ -234,7 +271,7 @@ function Platform({index,motion}:{index:number;motion:RescueMotion}){
       if(!motion.modelFade)fadeMaterials.current=[]
     }
     g.position.set(platformX(index),.62-(1-amount)*1.3,0)
-    g.scale.set(.316*amount,(.316+.234*row)*amount,(.316+.064*row)*amount)
+    g.scale.set((.316-.052*row)*amount,(.316+.234*row)*amount,(.316+.064*row)*amount)
     g.updateMatrix()
     const eyeDistance=4.5/Math.tan(T.MathUtils.degToRad(19.5))
     g.matrix.elements[8]-=g.position.x*g.scale.z*row/eyeDistance

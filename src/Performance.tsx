@@ -1,17 +1,11 @@
+import { FulfilledObjective, animateObjective } from './FulfilledObjective'
 import type { RefObject } from 'react'
 import type gsap from 'gsap'
 import { Contribution, contributionStops } from './Contribution'
 import { models } from './ModelOverlay'
 import './performance.css'
 
-// FYP2 report, Table 4.1. Store hundredths of a percentage point so that
-// scores, chart heights, winning cells and gains all share the same data.
-export const rows = [
-  { name: 'Original Fast-SCNN', scores: [7683, 7263, 7301] },
-  { name: 'BiSeNetV2', scores: [7561, 7123, 7666] },
-  { name: 'DeepLabV3+', scores: [7632, 7321, 7708] },
-  { name: 'Improved Fast-SCNN', scores: [8079, 7729, 7685] },
-]
+import { rows } from './scores'
 const splits = ['Validation', 'Hand Test', 'Bolivia Test'].map((name, i) => ({
   name, best: Math.max(...rows.map(row => row.scores[i])),
   gain: rows[3].scores[i] - rows[0].scores[i],
@@ -32,6 +26,8 @@ export const performanceStops = [
     note: 'DeepLabV3+ with MobileNetV2 has the highest mean in Bolivia at 77.08%. Improved Fast-SCNN follows at 76.85%. The 0.23 percentage point gap is small relative to the variation across runs. We make no claim of statistical significance.' },
   { phase: 'improvements', title: 'IoU improvements',
     note: 'Compare the last row with the first. Improved Fast-SCNN gains 3.96 percentage points on validation, 4.66 on the Hand Test and 3.84 on the Bolivia Test. It improves on the original across all three splits and ranks first on two.' },
+  { phase:'performance-objective', title:'Objective 02 fulfilled',
+    note:'We evaluated segmentation performance across three splits. The improved model gained 4.66 percentage points on the Hand Test. Press Next for the hardware benchmarks.' },
 ]
 
 function Comparison({step}: {step: number}) {
@@ -80,6 +76,10 @@ function Findings({step}: {step: number}) {
 export function Performance({step, overlayRef, gaugeZoom}: {
   step: number; overlayRef?: RefObject<HTMLElement|null>; gaugeZoom?: boolean
 }) {
+  if(step===performanceStops.length-1) return <section ref={overlayRef} aria-live="polite">
+    <FulfilledObjective number={2}/>
+    {overlayRef && <div className="objective-previous" aria-hidden="true"><Performance step={step-1}/></div>}
+  </section>
   return <section ref={overlayRef} className="performance" aria-label="Segmentation Performance Results">
     {gaugeZoom && <div className="gauge-origin" aria-hidden="true">
       <Contribution step={contributionStops.length-1}/>
@@ -98,6 +98,7 @@ export function Performance({step, overlayRef, gaugeZoom}: {
 }
 
 export function animatePerformance(tl: gsap.core.Timeline, root: HTMLElement, step: number) {
+  if(step===performanceStops.length-1) return animateObjective(tl,root)
   const select = (selector: string) => root.querySelectorAll<HTMLElement>(selector)
   const gauge = root.querySelector<HTMLElement>('.cost-gauge')
   if (gauge) {

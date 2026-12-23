@@ -1,0 +1,28 @@
+.scene-16 .visual {display:none}
+.seg-demo,.seg-demo .objective-origin {position:absolute;inset:0;pointer-events:none}
+.seg-demo {color:#f4faff;text-align:left}
+.seg-demo > h1 {
+  position:absolute;top:5.35%;width:100%;text-align:center;line-height:1.12;
+  font-size:3.48cqw;letter-spacing:-.048em;font-weight:645
+}
+.demo-body {
+  position:absolute;inset:15.5% 5.5% 9.5%;display:grid;grid-template-columns:51.18cqw 1fr;
+  align-items:center;gap:4.05cqw
+}
+.demo-screen {
+  width:100%;height:auto;display:block;border-radius:.55cqw;
+  box-shadow:0 0 0 1px #a0eaff65,0 .6cqw 2cqw #0006
+}
+.demo-sample {display:flex;align-items:center;gap:1cqw;font-size:1.56cqw;letter-spacing:-.02em;font-weight:600}
+.demo-sample span {color:#bad6e9;border-left:1px solid #7fa2bf80;padding-left:1cqw;font-size:1.25cqw;font-weight:470}
+.demo-score {margin:2.1cqw 0 1.1cqw;font-size:2.02cqw;font-weight:570;letter-spacing:-.03em}
+.demo-score strong {display:block;font-size:6.62cqw;font-weight:665;line-height:1.06;letter-spacing:-.06em;color:#62f4e5}
+.demo-copy {font-size:1.55cqw;line-height:1.4;letter-spacing:-.018em;color:#d9ebfb;text-wrap:pretty}
+.demo-summary dl {
+  display:grid;grid-template-columns:1fr 1fr;margin:2.3cqw 0 1.1cqw;padding-top:1.6cqw;
+  border-top:1px solid #85bed85e
+}
+.demo-summary dt,.demo-context {font-size:1.33cqw;color:#b7d4e8}
+.demo-summary dd {font-size:2.65cqw;font-weight:620;line-height:1.35;letter-spacing:-.035em}
+.demo-summary dd span {font-size:1.58cqw;font-weight:500}
+.demo-context {font-size:1.18cqw}

@@ -3,7 +3,7 @@ import { Canvas } from '@react-three/fiber'
 import gsap from 'gsap'
 import { Component, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { asset, formatCount, incidents2025 } from './Globe'
-import { ModelOverlay, models, animateModels, enterModelLab } from './ModelOverlay'
+import { ModelOverlay, models, animateModels, enterModelObjective, modelObjective, objectiveStep } from './ModelOverlay'
 import { World, datasetFrame, blendGlobeApproach, frames, type Frame, type Scene } from './World'
 import { dryRescue } from './Rescue'
 import { AnalysisOverlay } from './AnalysisOverlay'
@@ -13,11 +13,10 @@ import { FusionOverlay, animateDataset } from './FusionOverlay'
 import { Contribution, animateContribution, contributionStops } from './Contribution'
 import { Performance, animatePerformance, performanceStops } from './Performance'
 import { Efficiency, animateEfficiency, efficiencyStops } from './Efficiency'
-import { Tradeoff, animateTradeoff, tradeoffStops } from './Tradeoff'
-import { Qualitative, animateQualitative, qualitativeStops } from './Qualitative'
+import { SegmentationDemo, animateDemo, demo } from './SegmentationDemo'
 import { Conclusion, animateConclusion, conclusionStops } from './Conclusion'
 import { Training, animateTraining, trainingStops } from './Training'
-import { addRescueSequence, trainingBuild, conclusionBuild, qualitativeBuild, tradeoffBuild, efficiencyBuild, performanceBuild, contributionBuild, modelBuild, datasetBuild, methodologyBuild, researchBuild, segmentationBuild, monitorBuild, bridgeBuild, floodBuild, sarawakBuild } from './RescueSequence'
+import { addRescueSequence, trainingBuild, conclusionBuild, demoBuild, efficiencyBuild, performanceBuild, contributionBuild, modelBuild, datasetBuild, methodologyBuild, researchBuild, segmentationBuild, monitorBuild, bridgeBuild, floodBuild, sarawakBuild } from './RescueSequence'
 
 const builds = [
   { name: 'Project title', note: 'Introduce the team, supervisor and project. Click Next or press Right Arrow to zoom into Malaysia.' },
@@ -36,8 +35,7 @@ const builds = [
   { name: 'Research contribution · Improved Fast-SCNN', note: contributionStops[0].note },
   { name: 'Segmentation Performance Results', note: performanceStops[0].note },
   { name: 'Computational Efficiency Results', note: efficiencyStops[0].note },
-  { name: 'Segmentation Performance vs Computational Efficiency', note: tradeoffStops[0].note },
-  { name: 'Qualitative Comparison of Predictions', note: qualitativeStops[0].note },
+  { name: demo.title, note: demo.note },
   { name: 'Conclusion and Future Work', note: conclusionStops[0].note },
 ] as const
 
@@ -65,7 +63,7 @@ function Loaded({ onReady }: { onReady: () => void }) {
 function TitleScreen({ disabled, advance }: { disabled: boolean; advance: () => void }) {
   return <section className="title-screen" aria-label="Project title">
     <div className="project-heading">
-      <div className="eyebrow"><span /> Final Year Project 2</div>
+      <div className="eyebrow"><span /> Final Year Project 2 · 17003R</div>
       <h1><span>Lightweight</span> Deep Networks<br />{' for Flood Segmentation'}<br />{' Using Satellite Images'}</h1>
     </div>
     <footer className="project-credits">
@@ -85,7 +83,7 @@ function BridgeTitle(){
   </div>
 }
 
-function Overlay({ index, step, overlayRef, rewind, gaugeZoom, rotate, fromSavings, fromLatency, fromShoreline, staticMode }: { fromShoreline?: boolean; staticMode: boolean; fromLatency?: boolean; fromSavings?: boolean; rotate?: boolean; gaugeZoom?: boolean; rewind?: boolean; index: number; step: number; overlayRef: React.RefObject<HTMLElement | null> }) {
+function Overlay({ index, step, overlayRef, rewind, gaugeZoom, rotate, fromObjective, fromDemo, staticMode }: { fromDemo?: boolean; staticMode: boolean; fromObjective?: boolean; rotate?: boolean; gaugeZoom?: boolean; rewind?: boolean; index: number; step: number; overlayRef: React.RefObject<HTMLElement | null> }) {
   if (index === 0) return null
   if (index === sarawakBuild) return null
   if (index === floodBuild) return <section ref={overlayRef} className="flood-line"><h1>When a flood hits…</h1></section>
@@ -93,9 +91,8 @@ function Overlay({ index, step, overlayRef, rewind, gaugeZoom, rotate, fromSavin
     <div aria-hidden="true" className="flood-line">When a flood hits…</div>
     <BridgeTitle/>
   </section>
-  if (index === conclusionBuild) return <Conclusion step={step} overlayRef={overlayRef} fromShoreline={fromShoreline} staticMode={staticMode}/>
-  if (index === qualitativeBuild) return <Qualitative step={step} overlayRef={overlayRef} fromLatency={fromLatency} />
-  if (index === tradeoffBuild) return <Tradeoff step={step} overlayRef={overlayRef} fromSavings={fromSavings} />
+  if (index === conclusionBuild) return <Conclusion step={step} overlayRef={overlayRef} fromDemo={fromDemo} staticMode={staticMode}/>
+  if (index === demoBuild) return <SegmentationDemo overlayRef={overlayRef} fromObjective={fromObjective} />
   if (index === efficiencyBuild) return <Efficiency step={step} overlayRef={overlayRef} rotate={rotate} />
   if (index === performanceBuild) return <Performance step={step} overlayRef={overlayRef} gaugeZoom={gaugeZoom} />
   if (index === contributionBuild) return <Contribution step={step} overlayRef={overlayRef} rewind={rewind} />
@@ -106,6 +103,7 @@ function Overlay({ index, step, overlayRef, rewind, gaugeZoom, rotate, fromSavin
   if (index === segmentationBuild) return <AnalysisOverlay overlayRef={overlayRef} />
   if (index === monitorBuild) return <section ref={overlayRef}>
     <div aria-hidden="true" className="bridge-origin"><BridgeTitle/></div>
+    <p className="wider-view">To understand the flood, we need <strong>a wider view.</strong></p>
     <div className="copy copy-monitor">
       <div className="eyebrow"><span /> Satellite imagery review</div>
       <h1>Manual flood<br />monitoring is<br /><em>time-consuming.</em></h1>
@@ -138,7 +136,7 @@ export function Presentation() {
   const pose = useRef({ ...frames[0] })
   const highlights = useRef({ opacity: 0, labelOpacity: 1, countryOpacity: 0, progress: 1 })
   const timeline = useRef<gsap.core.Timeline | null>(null)
-  const command = useRef<{ from: number; to: number; revision: number; openingPose?: Frame; showObjectives?: boolean; fusion?: boolean; monitorView?: 'office'; rewind?: boolean; previewModel?: boolean; previewGauge?: boolean; previewImprovements?: boolean; previewSavings?: boolean; previewLatency?: boolean; previewShoreline?: boolean; fromShoreline?: boolean; fromLatency?: boolean; fromSavings?: boolean; rotate?: boolean; gaugeZoom?: boolean }>({ from: 0, to: 0, revision: 0 })
+  const command = useRef<{ from: number; to: number; revision: number; openingPose?: Frame; showObjectives?: boolean; fusion?: boolean; monitorView?: 'office'; rewind?: boolean; previewModel?: boolean; previewGauge?: boolean; previewImprovements?: boolean; previewSavings?: boolean; previewEfficiencyObjective?: boolean; fromDemo?: boolean; fromObjective?: boolean; rotate?: boolean; gaugeZoom?: boolean }>({ from: 0, to: 0, revision: 0 })
   const lock = useRef(false)
   const [revision, setRevision] = useState(0)
   const overlay = useRef<HTMLElement>(null)
@@ -150,7 +148,7 @@ export function Presentation() {
     if (params.get('slide') === '1' && (build === 2 || build === 3)) return build - 1
     const slide = params.get('slide')
     if (slide === '5') return conclusionBuild
-    if (slide === '4') return build === 4 ? qualitativeBuild : build === 3 ? tradeoffBuild : build === 2 ? efficiencyBuild : performanceBuild
+    if (slide === '4') return build === 3 || build === 4 ? demoBuild : build === 2 ? efficiencyBuild : performanceBuild
     if (slide === '3') return [researchBuild, methodologyBuild, datasetBuild, trainingBuild, modelBuild, contributionBuild][build-1] ?? researchBuild
     if (slide !== '2') return null
     // Previous review links for Slide 2 Build 6 still open the relocated title.
@@ -189,19 +187,11 @@ export function Presentation() {
       new URLSearchParams(location.search).get('view') === 'improvements'
     const previewSavings = !entered.current && destination === efficiencyBuild &&
       new URLSearchParams(location.search).get('view') === 'savings'
-    const previewLatency = !entered.current && destination === tradeoffBuild &&
-      new URLSearchParams(location.search).get('view') === 'latency'
-    const previewShoreline = !entered.current && destination === qualitativeBuild &&
-      new URLSearchParams(location.search).get('view') === 'shoreline'
+    const previewEfficiencyObjective = !entered.current && destination === efficiencyBuild &&
+      new URLSearchParams(location.search).get('view') === 'objective'
     let nextStep = 0
     if (forward && index === conclusionBuild) {
       if (step === conclusionStops.length - 1) return
-      nextStep = step + 1
-      destination = index
-    } else if (forward && index === qualitativeBuild && step < qualitativeStops.length - 1) {
-      nextStep = step + 1
-      destination = index
-    } else if (forward && index === tradeoffBuild && step < tradeoffStops.length - 1) {
       nextStep = step + 1
       destination = index
     } else if (forward && index === efficiencyBuild && step < efficiencyStops.length - 1) {
@@ -217,25 +207,21 @@ export function Presentation() {
       nextStep = step + 1
       destination = index
     } else if (forward && index === modelBuild && step !== models.length - 1) {
-      nextStep = step === models.length ? 0 : step + 1
+      nextStep = step === objectiveStep ? models.length : step === models.length ? 0 : step + 1
       destination = index
     } else if (replay) {
       nextStep = step
-    } else if (destination === qualitativeBuild && (index === conclusionBuild || previewShoreline)) {
-      nextStep = qualitativeStops.length - 1
-    } else if (destination === tradeoffBuild && (index === qualitativeBuild || previewLatency)) {
-      nextStep = tradeoffStops.length - 1
-    } else if (destination === efficiencyBuild && (index === tradeoffBuild || previewSavings)) {
-      nextStep = efficiencyStops.length - 1
+    } else if (destination === efficiencyBuild && (index === demoBuild || previewSavings || previewEfficiencyObjective)) {
+      nextStep = efficiencyStops.length - (previewSavings ? 2 : 1)
     } else if (destination === performanceBuild && (index === efficiencyBuild || previewImprovements)) {
-      nextStep = performanceStops.length - 1
+      nextStep = performanceStops.length - (previewImprovements ? 2 : 1)
     } else if (destination === contributionBuild && (index === performanceBuild || previewGauge)) {
       nextStep = contributionStops.length - 1
     } else if (destination === trainingBuild && index === modelBuild) {
       nextStep = trainingStops.length - 1
     } else if (destination === modelBuild) {
       // Back from any contribution stop restores the finished fourth model.
-      nextStep = index === contributionBuild || previewModel ? models.length - 1 : models.length
+      nextStep = index === contributionBuild || previewModel ? models.length - 1 : objectiveStep
     }
     if (monitorView || fusion || showObjectives) destination = index
     if (destination > finalBuild) return
@@ -246,10 +232,9 @@ export function Presentation() {
       from: replay ? Math.max(0, index - 1) : index,
       to: destination,
       revision: nextRevision,
-      showObjectives, fusion, monitorView, previewModel, previewGauge, previewImprovements, previewSavings, previewLatency, previewShoreline,
-      fromShoreline: forward && index === qualitativeBuild && destination === conclusionBuild,
-      fromLatency: forward && index === tradeoffBuild && destination === qualitativeBuild,
-      fromSavings: forward && index === efficiencyBuild && destination === tradeoffBuild,
+      showObjectives, fusion, monitorView, previewModel, previewGauge, previewImprovements, previewSavings, previewEfficiencyObjective,
+      fromDemo: forward && index === demoBuild && destination === conclusionBuild,
+      fromObjective: forward && index === efficiencyBuild && destination === demoBuild,
       rotate: forward && index === performanceBuild && destination === efficiencyBuild,
       gaugeZoom: forward && index === contributionBuild && destination === performanceBuild,
       rewind: forward && index === modelBuild && destination === contributionBuild,
@@ -299,9 +284,14 @@ export function Presentation() {
     const { from, to, openingPose, showObjectives, fusion } = command.current
     const previewFusion = revision === 1 && entry === datasetBuild && new URLSearchParams(location.search).get('view') === 'fused'
     const reducedMotion = reduced.current.matches || staticMode
+    // Count first-time town rendering toward the descent, even on frames over 500 ms.
+    const descent = to === sarawakBuild && from < to && !reducedMotion
+    if (descent) gsap.ticker.lagSmoothing(1500)
+    const restoreTicker = () => { if (descent) gsap.ticker.lagSmoothing(500, 33) }
     const animation = gsap.timeline({
       paused: true,
-      onComplete: () => { lock.current = false; setBusy(false) },
+      onComplete: () => { restoreTicker(); lock.current = false; setBusy(false) },
+      onInterrupt: restoreTicker,
     })
     timeline.current = animation
     if (openingPose && to === 1 && !reducedMotion) {
@@ -317,16 +307,13 @@ export function Presentation() {
       setScene('models')
       setPhase(conclusionStops[step].phase)
       animateConclusion(animation, overlay.current, step, pose.current, datasetFrame)
-    } else if ((to === performanceBuild || to === efficiencyBuild || to === tradeoffBuild || to === qualitativeBuild) && overlay.current) {
+    } else if ((to === performanceBuild || to === efficiencyBuild || to === demoBuild) && overlay.current) {
       Object.assign(motion.current, dryRescue, { reduced: reducedMotion })
       Object.assign(pose.current, datasetFrame)
       setScene('results')
-      if (to === qualitativeBuild) {
-        setPhase(qualitativeStops[step].phase)
-        animateQualitative(animation, overlay.current, step)
-      } else if (to === tradeoffBuild) {
-        setPhase(tradeoffStops[step].phase)
-        animateTradeoff(animation, overlay.current, step)
+      if (to === demoBuild) {
+        setPhase(demo.phase)
+        animateDemo(animation, overlay.current)
       } else if (to === efficiencyBuild) {
         setPhase(efficiencyStops[step].phase)
         animateEfficiency(animation, overlay.current, step)
@@ -355,23 +342,21 @@ export function Presentation() {
         setPhase(trainingStops[step].phase)
       })
     } else if (to === modelBuild && overlay.current) {
-      const overview = step === models.length
-      const zoom = overview && from === trainingBuild && !reducedMotion
-      const previous = from === modelBuild ? motion.current.modelStep : overview ? -1 : step === 0 ? models.length : step - 1
       if (from !== modelBuild) Object.assign(motion.current, dryRescue)
       Object.assign(pose.current, datasetFrame)
-      const reveal = () => {
-        Object.assign(pose.current, datasetFrame)
+      if (step === objectiveStep) {
+        const zoom = from === trainingBuild && !reducedMotion
+        setScene('results')
+        setPhase(zoom ? 'training-zoom' : 'model-objective')
+        enterModelObjective(animation, overlay.current, zoom, () => setPhase('model-objective'))
+      } else {
+        const overview = step === models.length
+        const previous = overview ? -1 : from === modelBuild ? motion.current.modelStep : step === 0 ? models.length : step - 1
         setScene('models')
         setPhase(overview ? 'comparison' : 'model-' + (step + 1))
+        animateModels(animation, overlay.current, motion.current, pose.current, datasetFrame.z,
+          previous, step, reducedMotion)
       }
-      if (zoom) {
-        setScene('results')
-        setPhase('training-zoom')
-        enterModelLab(animation, overlay.current, reveal)
-      } else reveal()
-      animateModels(animation, overlay.current, motion.current, pose.current, datasetFrame.z,
-        previous, step, reducedMotion)
     } else if (previewFusion && overlay.current) {
       Object.assign(pose.current, datasetFrame)
       Object.assign(motion.current, dryRescue, { reduced: reducedMotion })
@@ -442,7 +427,7 @@ export function Presentation() {
         }
       }
     }
-    if (from > to || reducedMotion || previewFusion || command.current.previewModel || command.current.previewGauge || command.current.previewImprovements || command.current.previewSavings || command.current.previewLatency || command.current.previewShoreline) animation.totalProgress(1, false)
+    if (from > to || reducedMotion || previewFusion || command.current.previewModel || command.current.previewGauge || command.current.previewImprovements || command.current.previewSavings || command.current.previewEfficiencyObjective) animation.totalProgress(1, false)
     else if (!paused) animation.play()
     return () => { animation.kill() }
     // Playback state updates the current timeline without rebuilding it.
@@ -495,31 +480,31 @@ export function Presentation() {
   const build = index - slideStart + 1
   const atCity = index === monitorBuild && phase === 'city'
   const atOffice = index === monitorBuild && phase === 'review'
-  const stageNumber = index === datasetBuild ? 1
-    : index === trainingBuild ? (step === trainingStops.length - 1 ? 3 : 2)
+  const stageNumber = index === datasetBuild || index === trainingBuild ? 1
     : index === modelBuild || index === contributionBuild ? 3
     : index === performanceBuild || index === efficiencyBuild ? 4
-    : index === tradeoffBuild || index === qualitativeBuild ? 5 : 0
+    : index === demoBuild ? 5 : 0
   const atDataset = index === datasetBuild && phase === 'dataset'
   const atFusion = index === datasetBuild && phase === 'fused'
   const atModels = index === modelBuild
+  const atModelObjective = atModels && step === objectiveStep
   const model = atModels ? models[step] : undefined
   const atProjectTitle = index === researchBuild && phase === 'project-title'
   const contribution = index === contributionBuild ? contributionStops[step] : undefined
-  const result = index === trainingBuild ? trainingStops[step]
+  const result = atModelObjective ? modelObjective
+    : index === trainingBuild ? trainingStops[step]
     : index === performanceBuild ? performanceStops[step]
     : index === efficiencyBuild ? efficiencyStops[step]
-    : index === tradeoffBuild ? tradeoffStops[step]
-    : index === qualitativeBuild ? qualitativeStops[step]
+    : index === demoBuild ? demo
     : index === conclusionBuild ? conclusionStops[step] : undefined
   const atEnd = index === finalBuild && step === conclusionStops.length - 1 && !busy
-  const nextTitle = atModels ? (models[model ? step+1 : 0]?.name ?? contributionStops[0].title)
-    : index === trainingBuild ? (trainingStops[step+1]?.title ?? builds[modelBuild].name)
+  const nextTitle = atModelObjective ? builds[modelBuild].name
+    : atModels ? (models[model ? step+1 : 0]?.name ?? contributionStops[0].title)
+    : index === trainingBuild ? (trainingStops[step+1]?.title ?? modelObjective.title)
     : contribution ? (contributionStops[step+1]?.title ?? performanceStops[0].title)
     : index === performanceBuild ? (performanceStops[step+1]?.title ?? efficiencyStops[0].title)
-    : index === efficiencyBuild ? (efficiencyStops[step+1]?.title ?? tradeoffStops[0].title)
-    : index === tradeoffBuild ? (tradeoffStops[step+1]?.title ?? qualitativeStops[0].title)
-    : index === qualitativeBuild ? (qualitativeStops[step+1]?.title ?? conclusionStops[0].title)
+    : index === efficiencyBuild ? (efficiencyStops[step+1]?.title ?? demo.title)
+    : index === demoBuild ? conclusionStops[0].title
     : index === conclusionBuild ? conclusionStops[step+1]?.title : undefined
 
   return <main ref={stage} className={`presentation scene-${index}`} data-slide={slide} data-build={build} data-phase={phase} data-busy={busy} data-paused={paused} data-mode={staticMode ? 'static' : '3d'} aria-label="Flood segmentation presentation">
@@ -545,12 +530,11 @@ export function Presentation() {
           <TitleScreen disabled={!ready || busy} advance={() => move(1)} />}
       </div>
       {index > 0 && <div className="shade" aria-hidden="true" />}
-      {(index === sarawakBuild && phase === 'dry' || (index === floodBuild && phase === 'overcast')) && scene === 'neighbourhood' && <span className="view-caption">Illustrative town · Sarawak</span>}
+      {(index === sarawakBuild && phase === 'dry' || (index === floodBuild && phase === 'overcast')) && scene === 'neighbourhood' && <span className="view-caption">Rural city in Sarawak</span>}
       {index === bridgeBuild && phase === 'help' && <span className="sr-only">Eight residents are stranded on the bridge. One calls out “Help!”</span>}
-      <Overlay key={contribution || result ? 'stop-'+revision : index === methodologyBuild ? datasetBuild : index}
-        staticMode={staticMode} fromShoreline={command.current.fromShoreline && !staticMode && !reduced.current.matches}
-        fromLatency={command.current.fromLatency && !staticMode && !reduced.current.matches}
-        fromSavings={command.current.fromSavings && !staticMode && !reduced.current.matches}
+      <Overlay key={contribution || result || atModels ? 'stop-'+revision : index === methodologyBuild ? datasetBuild : index}
+        staticMode={staticMode} fromDemo={command.current.fromDemo && !staticMode && !reduced.current.matches}
+        fromObjective={command.current.fromObjective && !staticMode && !reduced.current.matches}
         rotate={command.current.rotate && !staticMode && !reduced.current.matches}
         gaugeZoom={command.current.gaugeZoom && !staticMode && !reduced.current.matches} rewind={command.current.rewind && !staticMode && !reduced.current.matches} index={index} step={step} overlayRef={overlay} />
       {stageNumber > 0 && <StageLabel number={stageNumber}/>}

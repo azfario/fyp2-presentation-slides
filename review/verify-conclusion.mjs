@@ -27,17 +27,17 @@ for(const mode of record?['3d']:['3d','reduced','static']){
     const tick=async ms=>{for(let t=0;t<ms;t+=40)await page.clock.fastForward(Math.min(ms-t,40))}
     const state=async(phase,busy=false)=>{
       assert.deepEqual(await main.evaluate(m=>[m.dataset.slide,m.dataset.build,m.dataset.phase,m.dataset.busy]),
-        [...(phase==='shoreline'?['4','4']:['5','1']),phase,String(busy)])
-      if(phase==='shoreline'){
-        assert.equal(await page.locator('.q-frame:visible').count(),6)
-        assert.match(await page.locator('.current-caption .q-feature').innerText(),/Irregular shoreline/)
+        [...(phase==='segmentation-demo'?['4','3']:['5','1']),phase,String(busy)])
+      if(phase==='segmentation-demo'){
+        assert.equal(await page.locator('.demo-screen:visible').count(),1)
+        assert.match(await page.locator('.seg-demo > h1').innerText(),/Improved Fast-SCNN Segmentation Demonstration/)
       }
     }
     const check=async i=>{
       await state(phases[i])
       assert.equal(await page.locator('.next').isDisabled(),i===2)
       assert.equal(await page.locator('.conclusion-still').count(),mode==='static'?1:0)
-      assert.equal(await page.locator('.shoreline-origin:visible').count(),0)
+      assert.equal(await page.locator('.demo-origin:visible').count(),0)
       assert.equal(await page.locator('.conclusion-card:visible').count(),i===0?0:3)
       const boxes=await page.locator('.conclusion-heading h1:visible,.conclusion-heading h2:visible,.decoder-glow,.conclusion-card,.decoder-takeaway:visible,.conclusion-source:visible,.navigation,.decoder-name:visible').evaluateAll(els=>els.map(el=>({name:el.className||el.tagName,...el.getBoundingClientRect().toJSON()})))
       for(const [j,a] of boxes.entries()){
@@ -64,11 +64,11 @@ for(const mode of record?['3d']:['3d','reduced','static']){
       }
     }
     await page.clock.install({time:new Date('2026-12-19T10:00:00Z')})
-    await page.goto(base+'/?slide=4&build=4&view=shoreline')
-    await page.locator('main[data-phase="shoreline"][data-busy="false"]').waitFor()
+    await page.goto(base+'/?slide=4&build=3')
+    await page.locator('main[data-phase="segmentation-demo"][data-busy="false"]').waitFor()
     await page.clock.pauseAt(new Date((await page.evaluate(()=>Date.now()))+350))
     await page.evaluate(()=>document.fonts.ready)
-    await state('shoreline')
+    await state('segmentation-demo')
     assert.equal(await main.getAttribute('data-mode'),mode==='static'?'static':'3d')
     if(record){
       const video=spawn('ffmpeg.exe',['-loglevel','error','-y','-f','image2pipe','-vcodec','mjpeg','-r','30','-i','-','-c:v','libx264','-preset','veryfast','-crf','16','-pix_fmt','yuv420p','-movflags','+faststart',review+'conclusion.mp4'],{stdio:['pipe','ignore','inherit']})
@@ -97,7 +97,7 @@ for(const mode of record?['3d']:['3d','reduced','static']){
         await state(phases[i],true)
         if(i===1)assert.deepEqual(await page.locator('[data-counter]').allTextContents(),['0.00','0.00','0.000','0.00','0.00','0.00'])
         await tick([300,1100,750][i])
-        if(i===0)assert.equal(await page.locator('.shoreline-origin:visible .q-frame:visible').count(),6)
+        if(i===0)assert.equal(await page.locator('.demo-origin:visible .demo-screen:visible').count(),1)
         if(i===1){
           const mid=await page.locator('[data-counter]').allTextContents()
           assert.ok(Number(mid[0])>0 && Number(mid[0])<80.79)
@@ -128,7 +128,7 @@ for(const mode of record?['3d']:['3d','reduced','static']){
     await key('f')
     await page.waitForFunction(()=>!document.fullscreenElement)
     await click('Previous build')
-    await state('shoreline')
+    await state('segmentation-demo')
     for(let i=0;i<3;i++){
       for(let j=0;j<=i;j++){
         await next()
@@ -140,7 +140,7 @@ for(const mode of record?['3d']:['3d','reduced','static']){
         if(j<i)await check(j)
       }
       await key('ArrowLeft')
-      await state('shoreline')
+      await state('segmentation-demo')
     }
     await next()
     await click('Restart')
@@ -151,7 +151,7 @@ for(const mode of record?['3d']:['3d','reduced','static']){
     if(await main.getAttribute('data-busy')==='true')await next()
     await check(0)
     await key('ArrowLeft')
-    await state('shoreline')
+    await state('segmentation-demo')
     assert.deepEqual(errors,[])
     console.log(mode,'passed')
   }finally{await browser.close()}

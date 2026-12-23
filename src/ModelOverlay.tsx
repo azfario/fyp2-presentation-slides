@@ -3,6 +3,7 @@ import type { CSSProperties, RefObject } from 'react'
 import type { RescueMotion } from './Rescue'
 import { TrainingView } from './Training'
 import type { Frame } from './World'
+import { FulfilledObjective, animateObjective } from './FulfilledObjective'
 import './models.css'
 
 // Positions are in the same 16 × 9 projection as the feature maps in ModelLab.
@@ -13,30 +14,39 @@ type Model = {
   color: string
   labels: [number, number, string][]
 }
+export const tileX=6
+export const downsampleX=-3.6
+const inputLabel = 'Fused satellite\ninput'
+const outputLabel = 'Flood mask'
 export const models: Model[] = [
   {
     name: 'Original Fast-SCNN', color: '#44ceff',
     highlight: 'Efficient downsampling and feature fusion',
-    note: 'Fast-SCNN reduces the image to one eighth of its width and height. One path keeps that detail while the other gathers wider context. Feature fusion brings both paths together before classification.',
-    labels: [[-2.25,-.93,'Downsampling'],[.25,1.47,'Global features'],[.25,-1.24,'Local detail'],[2.64,-.93,'Feature fusion']],
+    note: 'Learning to downsample reduces each dimension to one eighth. The upper skip connection carries that feature map directly to fusion, where it meets context from the global feature extractor. The classifier produces scores that are resized to the input resolution.',
+    labels: [[downsampleX,-1.02,'Learning to\ndownsample'],[-tileX,-1.02,inputLabel],[-1.2,-1.02,'Global feature\nextractor'],
+      [-1.2,1.49,'Skip connection'],[1.2,-1.02,'Feature fusion\nmodule'],[3.6,-1.02,'Classifier'],[tileX,-1.02,outputLabel]],
   },
   {
     name: 'BiSeNetV2', color: '#46efbd',
     highlight: 'Separate detail and semantic branches',
     note: 'One branch preserves edges and fine detail. The semantic branch looks at the wider scene to understand what each region represents. Bilateral guided aggregation lets the branches guide each other before prediction.',
-    labels: [[-.62,1.48,'Detail branch'],[-.62,-1.35,'Semantic branch'],[2.58,-.98,'Guided aggregation']],
+    labels: [[-tileX,-1.02,inputLabel],[-2.35,1.54,'Detail branch'],[-2.35,-1.4,'Semantic branch'],
+      [1.05,-1.02,'BGA layer'],[3.53,-1.02,'Classifier'],[tileX,-1.02,outputLabel]],
   },
   {
     name: 'DeepLabV3+ (MobileNetV2)', color: '#b8a0ff',
     highlight: 'Multi-scale contextual feature extraction',
-    note: 'MobileNetV2 extracts features. Five parallel paths examine different amounts of the scene using a pointwise convolution, three dilated convolutions and image pooling. The decoder combines that context with early spatial detail.',
-    labels: [[-2.56,-1.09,'MobileNetV2'],[0,1.52,'Low-level features'],[0,-1.46,'Multi-scale context'],[2.65,-1.09,'Decoder']],
+    note: 'MobileNetV2 extracts features. Five parallel paths examine different amounts of the scene using a pointwise convolution, three dilated convolutions and image pooling. The projection combines all five paths. The decoder upsamples the result and fuses it with early spatial detail.',
+    labels: [[-tileX,-1.14,inputLabel],[-3.53,-1.14,'MobileNetV2\nbackbone'],[0,1.79,'Low-level features'],
+      [-.74,-1.46,'ASPP'],[1.38,-1.14,'Projection'],[3.52,-1.14,'Decoder'],[tileX,-1.14,outputLabel]],
   },
   {
     name: 'Improved Fast-SCNN', color: '#ffc36e',
     highlight: 'Quarter-resolution residual detail decoder',
     note: 'We keep the original prediction path. The extra decoder combines detail at one quarter of the input width and height with fused context. It produces a correction that we resize and add to the original scores before deciding which pixels are water.',
-    labels: [[-2.46,1.5,'Quarter-resolution detail'],[-1.44,-1.43,'Feature fusion'],[1.22,1.5,'Detail decoder'],[1.15,-1.43,'Baseline scores'],[3.16,.68,'Add']],
+    labels: [[-tileX,-.77,inputLabel],[-4.06,1.20,'Learning to\ndownsample'],[-1.76,-.51,'Global feature\nextractor'],
+      [.09,-.51,'Feature fusion\nmodule'],[2.4,1.08,'Classifier'],[4.04,.98,'Add scores'],[tileX,-.77,outputLabel],
+      [-1.62,1.82,'Skip connection'],[-1.65,-1.33,'Quarter-resolution detail'],[2.4,-1.60,'Residual detail decoder']],
   },
 ]
 
@@ -49,16 +59,26 @@ export function ModelCloseup({step,title}:{step:number;title:string}){
       <div className="network-labels">
         {model.labels.map(([x,y,text])=><span key={text} style={{left:(50+x*6.25)+'%',top:(50+(.12-y)*100/9)+'%'}}>{text}</span>)}
       </div>
-      <p className="model-highlight">{model.highlight}</p>
+      <p className="model-highlight">{step===1?'Bilateral guided aggregation (BGA) combines detail and context':step===2?'Atrous spatial pyramid pooling (ASPP) captures multiple scales':model.highlight}</p>
     </div>
+}
+
+// Steps 0–3 select the model, models.length is the four-platform view.
+export const objectiveStep = -1
+export const modelObjective = {
+  title: 'Objective 01 fulfilled',
+  note: 'We developed four lightweight models for mapping floods from satellite images. We improved Fast-SCNN with a decoder that recovers fine detail. Press Next to show all four models.',
 }
 
 export function ModelOverlay({ overlayRef, step, title }: {
   overlayRef: RefObject<HTMLElement | null>; step: number; title: string
 }) {
+  if (step === objectiveStep) return <section ref={overlayRef} aria-live="polite">
+    <FulfilledObjective/>
+    <div className="model-entry" aria-hidden="true"><TrainingView step={3}/><div className="lens"/></div>
+  </section>
   const model = models[step]
   return <section ref={overlayRef}>
-    {!model && <div className="model-entry" aria-hidden="true"><TrainingView step={3}/><div className="lens"/></div>}
     <section className="models-copy" aria-live="polite">
     {model ? <ModelCloseup key={step} step={step} title={title}/> : <>
       <h1 className="comparison-heading">{title}</h1>
@@ -70,6 +90,7 @@ export function ModelOverlay({ overlayRef, step, title }: {
         </article>)}</div>
     </>}
     </section>
+    {!model && <FulfilledObjective outgoing/>}
   </section>
 }
 
@@ -80,13 +101,13 @@ export const closeModel = (i:number,distance:number) => ({x:platformX(i),targetX
   y:.62+.12*.316,targetY:.62+.12*.316,z:distance*.316})
 
 // Match the input and output centres of the expanded network to Build 6.
-const detailScale = 4.57 / 6.06
+const detailScale = tileX / 6.06
 const detailFrameScale = .316 * detailScale
 const detailOrigin:[number,number,number] = [platformX(0),.62-.66*detailFrameScale,0]
 
 // Keep the contribution diagram centred on the final close-up camera.
-const stackX=detailOrigin[0] + models[0].labels[0][0]*.316
-export const downsamplingView={x:stackX+.024,y:.606,z:.85}
+const stackX=detailOrigin[0] + downsampleX*.316
+export const downsamplingView={x:stackX+.024,y:.600,z:.805}
 
 export function returnToOriginal(tl:gsap.core.Timeline,root:HTMLElement,motion:RescueMotion,
   pose:Frame,wide:Frame,setPhase:(phase:string)=>void) {
@@ -138,19 +159,21 @@ export function returnToOriginal(tl:gsap.core.Timeline,root:HTMLElement,motion:R
     .set(find('.return-copy'),{display:'none'},dissolve+.4)
 }
 
-export function enterModelLab(tl:gsap.core.Timeline, root:HTMLElement, reveal:()=>void) {
+export function enterModelObjective(tl:gsap.core.Timeline, root:HTMLElement, zoom:boolean, reveal:()=>void) {
   const find=gsap.utils.selector(root)
+  const start=zoom ? 1.45 : 0
+  animateObjective(tl,root,start)
+  if (!zoom) return
   gsap.set(find('.model-entry'),{display:'block'})
-  // Bring the final pipeline stage to the camera centre before entering the lab.
+  // Centre Model Development before revealing Objective 01.
   tl.to(find('.train-path li:not(:last-child),.train-info,.training-view h1,.training-view h2'),
       {autoAlpha:0,duration:.48,ease:'sine.inOut'},.04)
     .fromTo(find('.training-view'),{scale:1,transformOrigin:'27.25% 83.58%',xPercent:0,yPercent:0},
       {xPercent:22.75,yPercent:-33.58,duration:.93,ease:'power2.inOut'},0)
     .to(find('.training-view'),{scale:3.6,duration:1.35,ease:'power2.in'},0)
     .fromTo(find('.lens'),{autoAlpha:0},{autoAlpha:1,duration:.49,ease:'power2.in'},.86)
-    .addLabel('lab',1.36)
-    .call(reveal,[],'lab')
-    .set(find('.training-view'),{display:'none'},'lab')
+    .call(reveal,[],1.36)
+    .set(find('.training-view'),{display:'none'},1.36)
     .to(find('.lens'),{autoAlpha:0,duration:.58,ease:'sine.inOut'},1.4)
     .set(find('.model-entry'),{display:'none'},2)
 }
@@ -158,14 +181,15 @@ export function enterModelLab(tl:gsap.core.Timeline, root:HTMLElement, reveal:()
 export function animateModels(tl: gsap.core.Timeline, root: HTMLElement, motion: RescueMotion,
   pose:Frame, distance:number, previous: number, step: number, instant: boolean) {
   const overview=step===models.length
-  const start=tl.labels.lab ?? 0
+  const start=overview ? .9 : 0
   const select = gsap.utils.selector(root)
   const headings = select('.models-heading, .models-copy h1')
   const descriptions = select('.network-labels, .model-highlight, article')
   Object.assign(motion, {modelFrom: previous, modelStep: step, modelMix: instant ? 1 : 0, reduced: instant})
   const close = (i:number) => closeModel(i,distance)
   if (instant) {
-    if(!overview) Object.assign(pose,close(step))
+    if(overview) gsap.set(select('.model-objective'),{display:'none'})
+    else Object.assign(pose,close(step))
     gsap.set([...headings,...descriptions],{clearProps:'opacity,visibility,transform'})
     tl.to({},{duration:.1})
     return
@@ -173,6 +197,12 @@ export function animateModels(tl: gsap.core.Timeline, root: HTMLElement, motion:
   const pan = previous >= 0 && previous < models.length
   const duration=overview ? 1.1 : pan ? 1.85 : 1.6
   if (overview) {
+    // The highlighted line is centred on the camera axis. Let the text
+    // fill the frame, then keep moving forward into the four platforms.
+    tl.to(select('.objective-status, .model-objective span'),{autoAlpha:0,duration:.36},0)
+      .to(select('.model-objective strong'),{scale:9,duration:1.26,ease:'power3.in'},0)
+      .to(select('.model-objective'),{autoAlpha:0,duration:.60,ease:'sine.inOut'},.76)
+      .set(select('.model-objective'),{display:'none'},1.36)
     tl.fromTo(pose,{z:distance*1.28},{z:distance,duration,ease:'power2.out',immediateRender:false},start)
   } else {
     const end=close(step)
